@@ -32,12 +32,14 @@ export async function initDb() {
                 default gen_random_uuid(),
             work_session_id  uuid not null
                 references work_session,
-            type             interval_type,
-            timer_start      timestamp,
-            timer_end        timestamp,
-            planned_duration interval,
-            sessionIndex     integer,
-            notes            text
+            type              interval_type,
+            timer_start       timestamp,
+            timer_end         timestamp,
+            planned_duration  interval,
+            session_index     integer,
+            notes             text,
+			running           boolean,
+			time_elapsed      interval
         );
     `;
 	console.log("db init done");

@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS timer_interval
 	timer_start      timestamp,
 	timer_end        timestamp,
 	planned_duration interval,
-	sessionIndex     integer,
-	notes            text
+	session_index     integer,
+	notes            text,
+	running          boolean,
+	time_elapsed     interval
 );

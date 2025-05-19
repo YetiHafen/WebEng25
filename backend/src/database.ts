@@ -2,19 +2,17 @@ import postgres from "postgres"
 
 
 export const sql = postgres({
-    host: 'localhost',
-    port: 5432,
-    username: 'root',
-    password: 'root',
-    database: 'timer',
+	host: 'localhost',
+	port: 5432,
+	username: 'root',
+	password: 'root',
+	database: 'timer',
 });
 
 
-
-
 export async function initDb() {
-    console.log("init db");
-    await sql`
+	console.log("init db");
+	await sql`
         DO $$ BEGIN
             CREATE TYPE interval_type AS ENUM ('work', 'break');
         EXCEPTION
@@ -22,11 +20,11 @@ export async function initDb() {
         END $$;
         `.execute();
 
-    await sql`CREATE TABLE IF NOT EXISTS "user" (id uuid primary key default gen_random_uuid());`.execute();
+	await sql`CREATE TABLE IF NOT EXISTS "user" (id uuid primary key default gen_random_uuid());`.execute();
 
-    await sql`CREATE TABLE IF NOT EXISTS work_session (id uuid primary key default gen_random_uuid(), user_id uuid references "user");`.execute();
+	await sql`CREATE TABLE IF NOT EXISTS work_session (id uuid primary key default gen_random_uuid(), user_id uuid references "user");`.execute();
 
-    await sql`
+	await sql`
         CREATE TABLE IF NOT EXISTS timer_interval
         (
             id               uuid
@@ -42,6 +40,6 @@ export async function initDb() {
             notes            text
         );
     `;
-    console.log("db init done");
+	console.log("db init done");
 }
 

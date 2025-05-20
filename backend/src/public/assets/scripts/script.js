@@ -49,6 +49,16 @@ function startTimer() {
 	timerEnd = new Date(timerStart.getTime() + timerDuration);
 
 	requestAnimationFrame(renderTimer);
+
+	fetch("/api/timer/start", {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json"
+		},
+		body: JSON.stringify({
+			duration: timerDuration
+		})
+	})
 }
 
 const timerCountdownText = document.getElementById("timer-countdown-text");

@@ -36,25 +36,47 @@
 	</div>
 </div>
 
-<div class="settings-popup-container">
+<div class="popup-container settings-popup-container">
 	<div class="settings-popup">
 		<h1>Einstellungen</h1>
 		<h2>Dauer Lernphase</h2>
 		<div class="time-input">
 			<div class="time-input-field">
-				<button onclick="this.parentNode.querySelector('input').stepUp()">+</button>
+				<button class="val-up" onclick="this.parentNode.querySelector('input').stepUp()">+</button>
 				<input id="time-input-learn-minutes" type="number" min="0" max="99" value="25">
-				<button onclick="this.parentNode.querySelector('input').stepDown()">-</button>
+				<button class="val-down" onclick="this.parentNode.querySelector('input').stepDown()">-</button>
 			</div>
 
 			<span>:</span>
 			<div class="time-input-field">
-				<button onclick="this.parentNode.querySelector('input').stepUp()">+</button>
+				<button class="val-up" onclick="this.parentNode.querySelector('input').stepUp()">+</button>
 				<input id="time-input-learn-seconds" type="number" min="0" max="59" value="00">
-				<button onclick="this.parentNode.querySelector('input').stepDown()">-</button>
+				<button class="val-down" onclick="this.parentNode.querySelector('input').stepDown()">-</button>
 			</div>
 		</div>
 
 		<button id="settings-save">speichern</button>
 	</div>
 </div>
+<p>start: {{timer.timer_start}}</p>
+<p>end: {{timer.timer_end}}</p>
+<p>type: {{timer.type}}</p>
+<p>planned: {{timer.planned_duration}}</p>
+<p>session: {{timer.session_index}}</p>
+<p>notes: {{timer.notes}}</p>
+<p>running: {{timer.running}}</p>
+<p>elapsed: {{time_elapsed}}</p>
+
+<script>
+
+	const timer_running = "{{timer.running}}";
+	const timer_start = "{{timer.timer_start}}";
+	const timer_end = "{{timer.timer_end}}";
+	const timer_type = "{{timer.type}}";
+	const planned_duration = "{{timer.planned_duration}}";
+	const time_elapsed = "{{time_elapsed}}"
+
+
+	console.log("timer_running", timer_running);
+	console.log("timer_start", timer_start);
+</script>

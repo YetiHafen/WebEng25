@@ -3,14 +3,27 @@ export type User = {
 	name: string;
 }
 
-export type TimerInterval = {
+export type OldTimerInterval = {
 	id: string;
 	workSession: WorkSession;
 	type: 'work' | 'break';
-	start: Date;
-	end: Date;
+	start: number;
+	end: number;
 	plannedDuration: number;
 	phaseIndex: number;
+}
+
+export interface ITimerInterval {
+	id: string;
+	work_session_id: string;
+	type: 'work' | 'break';
+	timer_start: number;
+	timer_end?: number;
+	planned_duration: number;
+	session_index: number;
+	notes?: string;
+	running: boolean;
+	time_elapsed?: number;
 }
 
 export type WorkSession = {

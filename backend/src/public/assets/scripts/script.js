@@ -114,3 +114,22 @@ function map(value, in_min, in_max, out_min, out_max) {
 }
 
 resetTimer();
+
+
+if (timer_running) {
+	timerStart = timer_start;
+	timerEnd = parseInt(timerStart) + parseInt(planned_duration);
+	timeElapsed = parseInt(time_elapsed);
+	timeLeft = timerEnd - new Date();
+
+	console.log("time elapsed: " + timeElapsed);
+	console.log("timer end: " + new Date(Date.UTC(timerEnd)));
+	console.log("time left: " + timeLeft);
+
+	console.log("Timer is running");
+	console.log("Timer start: " + timerStart);
+
+	requestAnimationFrame(renderTimer);
+	updateTimerText(timeLeft);
+	updateTimerRing(timeLeft, timerDuration);
+}

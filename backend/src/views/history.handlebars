@@ -9,7 +9,7 @@
 
 		<div class="history-list">
 			{{#each history}}
-				<div class="history-item {{#equals this.type "work"}}item-work{{else}}item-break{{/equals}}">
+				<div class="history-item {{#equals this.type "work"}}item-work{{else}}item-break{{/equals}}" onclick="() => { console.log('clicked') }">
 					<table>
 						<tr>
 							<td>Id</td>
@@ -44,5 +44,9 @@
 			{{/each}}
 		</div>
 	</div>
+</div>
+
+<div class="popup-container">
+
 </div>
 

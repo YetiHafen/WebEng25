@@ -1,33 +1,16 @@
 import express from 'express';
 import expressHandlebars from 'express-handlebars';
 import path, {dirname} from 'path';
-import postgres from 'postgres';
 import database from './database';
 import {fileURLToPath} from 'url';
 import { HelperOptions } from 'handlebars';
 import utils from './utils';
-import { ITimerInterval } from './types';
-
-declare global {
-	namespace Express {
-		interface Request {
-			user: {
-				id: string;
-				username: string;
-			}
-		}
-	}
-}
+import auth from "./auth";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 await database.initDb();
-
-const defaultUser = await database.sql`SELECT id
-							  FROM "user" LIMIT 1`;
-const defaultUserId = defaultUser[0]?.id;
-console.log("default user id", defaultUser);
 
 
 const app = express();
@@ -46,32 +29,25 @@ const hbs = expressHandlebars.create({
 	},
 });
 
-
-
 app.engine('handlebars', hbs.engine);
 app.set('view engine', 'handlebars');
 app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.static(path.join(__dirname, 'public')))
-
-app.use((req, res, next) => {
-	req.user = {
-		id: defaultUserId,
-		username: "default",
-	};
-	next();
-});
+app.use(auth.determineUser);
 
 app.get('/', async (req, res) => {
-
-	console.log("user id", req.user.id);
-	
+	console.log("user id", req.user?.id);
+	if(!req.user) {
+		res.status(401).send("Not Authenticated");
+		return;
+	}
 	const timer = await database.getCurrentTimerInterval(req.user.id);
 
 	res.render("index", {
-		username: defaultUserId,
+		username: req.user?.name ?? "default",
 		timer: timer,
-	})
+	});
 });
 
 app.get('/history', async (req, res) => {
@@ -81,7 +57,7 @@ app.get('/history', async (req, res) => {
 	console.log("result", result);
 
 	res.render("history", {
-		username: defaultUserId,
+		username: req.user?.name ?? "default",
 		history: result,
 	});
 });
@@ -91,16 +67,24 @@ app.get('/list', (req, res) => {
 });
 
 app.get('/api/hello', (req, res) => {
-	res.json({message: `Hello from the server! Your user id is ${req.user.id} and username is ${req.user.username}`});
+	res.json({message: `Hello from the server! Your user id is ${req.user?.id} and username is ${req.user?.name}`});
 });
 
 
 app.post('/api/timer/start', async (req, res) => {
 
+	if(!req.user) {
+		res.status(401).send("Not Authenticated");
+		return;
+	}
+
 	const duration = 25 * 60 * 1000;
 	const result = await database.sql`SELECT * FROM "user" US, work_session WS WHERE US.id = WS.user_id`
 
 	//const runningTimers = await database.sql`SELECT * FROM timer_interval TI, work_session WS WHERE TI.work_session_id = WS.id AND WS.user_id = ${req.user.id} AND running = true`;
+
+
+
 	let runningTimers = await database.getRunningTimers(req.user.id);
 	console.log("running timers", runningTimers);
 	// check for running times and stop them if time is up
@@ -126,7 +110,11 @@ app.post('/api/timer/start', async (req, res) => {
 });
 
 app.post('/api/timer/stop', async (req, res) => {
-	await database.sql`UPDATE timer_interval SET timer_end = now(), running = false WHERE work_session_id = ${defaultUserId} AND running = true`;
+	if(!req.user) {
+		res.status(401).send("Not Authenticated");
+		return;
+	}
+	await database.sql`UPDATE timer_interval SET timer_end = now(), running = false WHERE work_session_id = ${req.user.id} AND running = true`;
 });
 
 app.post('/api/timer/pause', async (req, res) => {

@@ -22,7 +22,7 @@ export interface ITimerInterval {
 	planned_duration: number;
 	session_index: number;
 	notes?: string;
-	running: boolean;
+	state: 'paused' | 'running' | 'done';
 	time_elapsed?: number;
 }
 

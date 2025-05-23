@@ -6,6 +6,8 @@ import {fileURLToPath} from 'url';
 import { HelperOptions } from 'handlebars';
 import utils from './utils';
 import auth from "./auth";
+import bodyParser from 'body-parser';
+import api from './api';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -33,6 +35,8 @@ app.engine('handlebars', hbs.engine);
 app.set('view engine', 'handlebars');
 app.set('views', path.join(__dirname, 'views'));
 
+app.use(bodyParser.urlencoded({ extended: true }))
+app.use(bodyParser.json())
 app.use(express.static(path.join(__dirname, 'public')))
 app.use(auth.determineUser);
 
@@ -66,12 +70,17 @@ app.get('/list', (req, res) => {
 
 });
 
-app.get('/api/hello', (req, res) => {
-	res.json({message: `Hello from the server! Your user id is ${req.user?.id} and username is ${req.user?.name}`});
-});
+app.get('/api/hello', api.hello);
 
+app.get('/api/timer/list', api.listTimers)
+app.get('/api/timer/current', api.currentTimer);
 
-app.post('/api/timer/start', async (req, res) => {
+app.post('/api/timer/start', api.startTimer);
+app.post('/api/timer/stop', api.stopTimer);
+app.post('/api/timer/pause', api.pauseTimer);
+app.post('/api/timer/continue', api.continueTimer);
+
+app.post('/api/timer/start2', async (req, res) => {
 
 	if(!req.user) {
 		res.status(401).send("Not Authenticated");
@@ -82,7 +91,6 @@ app.post('/api/timer/start', async (req, res) => {
 	const result = await database.sql`SELECT * FROM "user" US, work_session WS WHERE US.id = WS.user_id`
 
 	//const runningTimers = await database.sql`SELECT * FROM timer_interval TI, work_session WS WHERE TI.work_session_id = WS.id AND WS.user_id = ${req.user.id} AND running = true`;
-
 
 
 	let runningTimers = await database.getRunningTimers(req.user.id);
@@ -106,7 +114,6 @@ app.post('/api/timer/start', async (req, res) => {
 	}
 
 	await database.sql`INSERT INTO timer_interval (work_session_id, type, timer_start, planned_duration, session_index, running) VALUES (${result[0].id}, 'work', now(), ${duration}, 0, true)`;
-
 });
 
 app.post('/api/timer/stop', async (req, res) => {

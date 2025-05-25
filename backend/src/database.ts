@@ -14,6 +14,9 @@ const sql = postgres({
 
 async function initDb() {
 	console.log("init db");
+
+	await sql`SET TIME ZONE 'UTC'`.execute();
+
 	await sql`
         DO $$ BEGIN
             CREATE TYPE interval_type AS ENUM ('work', 'break');
@@ -62,30 +65,27 @@ async function initDb() {
 
 async function getCurrentTimerInterval(userId: string): Promise<ITimerInterval | null> {
 
-    const result = await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id AND running = true`;
-
-	const timer: ITimerInterval | null = {
-		id: "",
-		work_session_id: "",
-		type: "work",
-		timer_start: -1,
-		timer_end: -1,
-		planned_duration: 0,
-		session_index: 0,
-		notes: "",
-		state: "running",
-		time_elapsed: 0,
-	};
+    const result = await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id AND (state = 'running' OR state = 'paused')`;
 
 	if (result.length > 0) {
-		timer.timer_start = utils.dbTimeToLocalUnix(result[0].timer_start);
-		timer.timer_end = utils.dbTimeToLocalUnix(result[0].timer_end);
-		timer.planned_duration = result[0].planned_duration;
-		timer.session_index = result[0].session_index;
-		timer.notes = result[0].notes;
-		timer.state = result[0].state;
-		timer.time_elapsed = result[0].time_elapsed;
-		timer.type = result[0].type;
+		const timer: ITimerInterval | null = {
+			id: result[0].id,
+			work_session_id: result[0].work_session_id,
+			type: result[0].type,
+			timer_start: new Date(result[0].timer_start + 'Z').getTime(), // Convert to local time by adding 2 hours (for example)
+			timer_end: result[0].timer_end? result[0].timer_end.getTime() : null,
+			planned_duration: result[0].planned_duration,
+			session_index: result[0].session_index,
+			notes: result[0].notes || "",
+			state: result[0].state,
+			time_elapsed: result[0].time_elapsed || 0,
+			duration_paused: result[0].duration_paused || 0,
+		};
+
+		console.log("raw DB datetime:", result[0].timer_start.getTime());
+		console.log("Converted to local Unix time:", utils.datetimeToLocal(new Date(timer.timer_start)));
+
+		return timer;
 	}
     return null;
 }
@@ -98,14 +98,16 @@ async function getTimerIntervals(userId: string): Promise<ITimerInterval[]> {
 			id: row.id,
 			work_session_id: row.work_session_id,
 			type: row.type,
-			timer_start: utils.dbTimeToLocalUnix(row.timer_start),
-			timer_end: utils.dbTimeToLocalUnix(row.timer_end),
+			timer_start: new Date(row.timer_start + 'Z').getTime(),
+			timer_end: row.timer_end? row.timer_end.getTime() : null,
 			planned_duration: row.planned_duration,
 			session_index: row.session_index,
 			notes: row.notes,
 			state: row.state,
 			time_elapsed: row.time_elapsed,
+			duration_paused: row.duration_paused,
 		};
+
 		timers.push(timer);
 	}
 	return timers;
@@ -121,14 +123,19 @@ async function getRunningTimers(userId: string): Promise<ITimerInterval[]> {
 			id: row.id,
 			work_session_id: row.work_session_id,
 			type: row.type,
-			timer_start: utils.dbTimeToLocalUnix(row.timer_start),
-			timer_end: utils.dbTimeToLocalUnix(row.timer_end),
+			timer_start: new Date(row.timer_start + 'Z').getTime(),
+			timer_end: row.timer_end? row.timer_end.getTime() : null, // Handle optional timer_end
 			planned_duration: row.planned_duration,
 			session_index: row.session_index,
 			notes: row.notes,
 			state: row.state,
 			time_elapsed: row.time_elapsed,
+			duration_paused: row.duration_paused,
 		};
+
+		console.log("raw DB datetime:", result[0].timer_start.getTime());
+		console.log("Converted to local Unix time:", timer.timer_start);
+
 		timers.push(timer);
 	}
 	return timers;

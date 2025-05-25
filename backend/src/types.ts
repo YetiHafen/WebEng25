@@ -23,7 +23,8 @@ export interface ITimerInterval {
 	session_index: number;
 	notes?: string;
 	state: 'paused' | 'running' | 'done';
-	time_elapsed?: number;
+	time_elapsed: number;
+	duration_paused: number;
 }
 
 export type WorkSession = {

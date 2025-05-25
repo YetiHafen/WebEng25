@@ -22,7 +22,6 @@ function datetimeToUTC(fromDate: Date): Date {
   ))
 }
 
-
 function parseDbTimeToLocal(dbTime: string): Date {
     return datetimeToLocal(new Date(dbTime));
 }
@@ -35,5 +34,5 @@ export default {
     datetimeToLocal: datetimeToLocal,
     datetimeToUTC: datetimeToUTC,
     parseDbTimeToLocal: parseDbTimeToLocal,
-    dbTimeToLocalUnix: dbTimeToLocalUnix,
+    dbTimeToLocalUnix: dbTimeToLocalUnix
 };

@@ -35,6 +35,11 @@ app.engine('handlebars', hbs.engine);
 app.set('view engine', 'handlebars');
 app.set('views', path.join(__dirname, 'views'));
 
+app.use((req, res, next) => {
+	res.header("Access-Control-Allow-Origin", "*");
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+	next();
+})
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use(bodyParser.json())
 app.use(express.static(path.join(__dirname, 'public')))
@@ -121,22 +126,18 @@ app.post('/api/timer/stop', async (req, res) => {
 		res.status(401).send("Not Authenticated");
 		return;
 	}
-	await database.sql`UPDATE timer_interval SET timer_end = now(), running = false WHERE work_session_id = ${req.user.id} AND running = true`;
-});
-
-app.post('/api/timer/pause', async (req, res) => {
-
-	const result = await database.sql`SELECT * FROM timer_interval WHERE running = true LIMIT 1`;
-	if (result.length === 0) {
-		res.status(400).json({error: "No running timer found"});
-		return;
-	}
-
-	await database.sql`UPDATE timer_interval SET running = false WHERE`
+	await database.sql`UPDATE timer_interval SET timer_end = now(), running = false WHERE work_session_id = ${req.user.id} AND state = 'running'`;
 });
 
 app.post('/api/timer/continue', (req, res) => {
+	if(!req.user) {
+		res.status(401).send("Not Authenticated");
+		return;
+	}
 
+	database.sql`UPDATE timer_interval SET state = 'running', timer_start = now() WHERE state = 'paused' AND work_session_id = ${req.user.id}`;
+
+	res.json({message: "Timer continued"});
 });
 
 app.listen(PORT, () => {

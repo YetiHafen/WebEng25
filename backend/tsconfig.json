@@ -8,6 +8,8 @@
 		"outDir": "./build",
 		"rootDir": "./src",
 		"strict": true,
+		"noImplicitAny": true,
+		"noImplicitReturns": true,
 		"esModuleInterop": true,
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,

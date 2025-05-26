@@ -55,6 +55,7 @@ app.get('/', async (req, res) => {
 
 	res.render("index", {
 		username: req.user?.name ?? "default",
+		active: timer ? true : false,
 		timer: timer,
 	});
 });

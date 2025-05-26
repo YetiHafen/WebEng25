@@ -66,15 +66,23 @@
 <p>notes: {{timer.notes}}</p>
 <p>running: {{timer.running}}</p>
 <p>elapsed: {{time_elapsed}}</p>
+<p>active: {{active}}</p>
 
 <script>
 
 	const timer_running = "{{timer.running}}";
-	const timer_start = "{{timer.timer_start}}";
+	const timer_start = "";
 	const timer_end = "{{timer.timer_end}}";
 	const timer_type = "{{timer.type}}";
 	const planned_duration = "{{timer.planned_duration}}";
 	const time_elapsed = "{{time_elapsed}}"
+
+	const backend_active = "{{active}}";
+	const backend_timer_start = "{{timer.timer_start}}";
+	const backend_planned_duration = "{{timer.planned_duration}}";
+	const backend_time_elapsed = "{{timer.time_elapsed}}";
+	const backend_duration_paused = "{{timer.duration_paused}}";
+	const backend_state = "{{timer.state}}";
 
 
 	console.log("timer_running", timer_running);

@@ -1,4 +1,5 @@
 let timerDuration = 25 * 60 * 1000;
+let timerState = "done";
 let timerCanceled = false;
 const settingsPopup = document.getElementsByClassName("settings-popup-container")[0];
 
@@ -13,7 +14,13 @@ settingsPopup.addEventListener("click", function (event) {
 });
 
 document.getElementById("timer-start-stop").addEventListener("click", function () {
-	startTimer();
+	if (timerState === "done") {
+		startTimer();	
+	} else if (timerState === "running") {
+		pauseTimer();
+	} else if (timerState === "paused") {
+		continueTimer();
+	}
 });
 
 document.getElementById("timer-cancel").addEventListener("click", function () {
@@ -38,12 +45,15 @@ function saveSettings() {
 let timeLeft = 0;
 let timerStart = 0;
 let timerEnd = 0;
+let pauseDuration = 0;
 
 function startTimer() {
 	if (timeLeft > 0) {
 		alert("Timer is already running");
 		return;
 	}
+
+	timerState = "running";
 
 	timerStart = new Date();
 	timerEnd = new Date(timerStart.getTime() + timerDuration);
@@ -63,10 +73,15 @@ function startTimer() {
 
 const timerCountdownText = document.getElementById("timer-countdown-text");
 const timerRing = document.getElementsByClassName("timer-ring")[0];
-const color = "#0084FF";
+
 
 function renderTimer() {
-	timeLeft = timerEnd - new Date();
+
+	if (timerState === "paused") {
+
+	}
+
+	timeLeft = timerEnd - new Date() + pauseDuration;
 	const totalSeconds = Math.floor(timeLeft / 1000);
 	const minutes = Math.floor(totalSeconds / 60);
 	const seconds = totalSeconds % 60;
@@ -80,6 +95,7 @@ function renderTimer() {
 	} else {
 		//timerCountdownText.innerHTML = "00:00";
 		resetTimer();
+		timerState = "done";
 	}
 
 }
@@ -95,6 +111,40 @@ function resetTimer() {
 	timerRing.style.background = `conic-gradient(#232323 0deg 360deg,#232323 0deg 360deg)`
 }
 
+function pauseTimer() {
+	fetch("/api/timer/pause", {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json"
+		}
+	}).then(response => {
+		if (response.ok) {
+			console.log("Timer paused successfully");
+			timerState = "paused";
+		} else {
+			console.error("Failed to pause timer");
+		}
+	});
+}
+
+function continueTimer() {
+	fetch("/api/timer/continue", {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json"
+		}
+	}).then(response => {
+		if (response.ok) {
+			console.log("Timer continued successfully");
+			timerState = "running";
+			//timerEnd = new Date(timerStart.getTime() + timeLeft);
+			requestAnimationFrame(renderTimer);
+		} else {
+			console.error("Failed to continue timer");
+		}
+	});
+}
+
 function updateTimerText(time) {
 	const totalSeconds = Math.floor(time / 1000);
 	const minutes = Math.floor(totalSeconds / 60);
@@ -105,6 +155,12 @@ function updateTimerText(time) {
 
 function updateTimerRing(time, duration) {
 	const percentageElapsed = map(time, 0, duration, 0, 360);
+
+	let color = "#0084FF";
+	if (timerState === "paused") {
+		color = "#FF9800";
+	}
+
 	const deg = percentageElapsed;
 	timerRing.style.background = `conic-gradient(${color} 0deg ${deg}deg,#232323 ${deg}deg 360deg)`
 }
@@ -116,13 +172,12 @@ function map(value, in_min, in_max, out_min, out_max) {
 resetTimer();
 
 
-if (timer_running) {
-	timerStart = timer_start;
-	timerEnd = parseInt(timerStart) + parseInt(planned_duration);
-	timeElapsed = parseInt(time_elapsed);
+if (backend_active) {
+	timerState = backend_state;
+	timerStart = backend_timer_start;
+	timerEnd = parseInt(timerStart) + parseInt(backend_planned_duration);
 	timeLeft = timerEnd - new Date();
 
-	console.log("time elapsed: " + timeElapsed);
 	console.log("timer end: " + new Date(Date.UTC(timerEnd)));
 	console.log("time left: " + timeLeft);
 

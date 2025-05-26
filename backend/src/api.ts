@@ -16,24 +16,11 @@ export default {
 			return;
 		}
 
-		let runningTimers = await database.getRunningTimers(req.user.id);
-
-		// check if there are timers marked as running but time is already up
-		for (const timer of runningTimers) {
-			const now = new Date();
-			const elapsed = now.getTime() - timer.timer_start;
-			console.log("elapsed", elapsed)
-			if (elapsed > timer.planned_duration) {
-				await database.sql`UPDATE timer_interval
-								   SET state = 'done', 
-								       timer_end = timer_start + make_interval(secs => planned_duration / 1000) + 
-								                   make_interval(secs => coalesce(duration_paused, 0) / 1000)
-								   WHERE id = ${timer.id}`;
-			}
-		}
+		// change state of finished timer to done
+		await database.updatePendingTimers(req.user.id);
 
 		// check for running timers again
-		runningTimers = await database.getRunningTimers(req.user.id);
+		const runningTimers = await database.getRunningTimers(req.user.id);
 		if (runningTimers.length > 0) {
 			res.status(400).send("Timer already running");
 			return;
@@ -52,12 +39,13 @@ export default {
 		}
 		const { duration }: { duration: number } = req.body;
 
+		const timerId = await database.createNewTimer(req.user.id, duration, workSessionId);
+
 		res.json({
 			message: `Timer started with work duration ${duration}`,
-			duration
+			duration: duration,
+			timer_id: timerId,
 		});
-
-		const timerId = await database.createNewTimer(req.user.id, duration, workSessionId);
 
 	},
 	stopTimer: async (req: express.Request, res: express.Response) => {

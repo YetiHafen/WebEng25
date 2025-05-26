@@ -166,6 +166,18 @@ async function createNewTimer(userId: string, duration: number, workSessionId: s
 	return created[0].id;
 }
 
+/**
+ * Set state = done and timer_end for finished timers of the specified user
+ * @param userId the userId to update the timers for
+ */
+async function updatePendingTimers(userId: string) {
+	await sql`UPDATE timer_interval 
+				SET state = 'done', 
+					timer_end = timer_start + make_interval(secs => planned_duration / 1000) + 
+						make_interval(secs => coalesce(duration_paused, 0) / 1000)
+				WHERE state = 'running' AND now() - timer_start > make_interval(secs => planned_duration / 1000)`;
+}
+
 export default {
     sql: sql,
     initDb: initDb,
@@ -174,4 +186,5 @@ export default {
 	getTimerIntervals: getTimerIntervals,
 	createNewTimer: createNewTimer,
 	createNewWorkSession: createNewWorkSession,
+	updatePendingTimers: updatePendingTimers,
 }

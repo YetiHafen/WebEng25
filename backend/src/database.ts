@@ -162,9 +162,8 @@ async function createNewTimer(userId: string, duration: number, workSessionId: s
 		throw new Error("No work session found");
 	}
 
-	await sql`INSERT INTO timer_interval (work_session_id, type, timer_start, planned_duration, session_index, state) VALUES (${workSessionId}, 'work', now(), ${duration}, 0, 'running') RETURNING id`;
-	const timerId = result[0].id;
-	return timerId;
+	const created = await sql`INSERT INTO timer_interval (work_session_id, type, timer_start, planned_duration, session_index, state) VALUES (${workSessionId}, 'work', now(), ${duration}, 0, 'running') RETURNING id`;
+	return created[0].id;
 }
 
 export default {

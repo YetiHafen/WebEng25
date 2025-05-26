@@ -54,6 +54,7 @@ export default {
 			return;
 		}
 
+		database.updatePendingTimers(req.user.id);
 		const timer = await database.getCurrentTimerInterval(req.user.id);
 
 		console.log("Stopping timer", timer);
@@ -76,6 +77,8 @@ export default {
 			res.status(401).send("Not Authenticated");
 			return;
 		}
+
+		database.updatePendingTimers(req.user.id);
 
 		const timer = await database.getCurrentTimerInterval(req.user.id)
 
@@ -104,6 +107,8 @@ export default {
 			return;
 		}
 
+		database.updatePendingTimers(req.user.id);
+
 		const timer = await database.getCurrentTimerInterval(req.user.id);
 
 		if (!timer || timer.state !== 'paused') {
@@ -125,6 +130,8 @@ export default {
 			return;
 		}
 
+		database.updatePendingTimers(req.user.id);
+
 		const timers = await database.getTimerIntervals(req.user.id);
 		res.json(timers);
 	},
@@ -134,10 +141,11 @@ export default {
 			return;
 		}
 
+		database.updatePendingTimers(req.user.id);
 		const timers = await database.getRunningTimers(req.user.id);
 
 		if (timers.length === 0) {
-			res.status(200).json({message: "No running timer found"});
+			res.status(204).json({message: "No running timer found"});
 			return;
 		}
 

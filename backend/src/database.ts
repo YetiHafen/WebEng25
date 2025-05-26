@@ -114,7 +114,7 @@ async function getTimerIntervals(userId: string): Promise<ITimerInterval[]> {
 }
 
 async function getRunningTimers(userId: string): Promise<ITimerInterval[]> {
-	const result = await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id AND state = 'running'`;
+	const result = await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id AND (state = 'running' OR state = 'paused')`;
 
 	const timers: ITimerInterval[] = [];
 

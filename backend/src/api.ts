@@ -19,14 +19,18 @@ export default {
 		let runningTimers = await database.getRunningTimers(req.user.id);
 
 		// check if there are timers marked as running but time is already up
-		runningTimers.forEach(async (timer) => {
+		for (const timer of runningTimers) {
 			const now = new Date();
 			const elapsed = now.getTime() - timer.timer_start;
 			console.log("elapsed", elapsed)
 			if (elapsed > timer.planned_duration) {
-				await database.sql`UPDATE timer_interval SET state = 'done' WHERE id = ${timer.id}`;
+				await database.sql`UPDATE timer_interval
+								   SET state = 'done', 
+								       timer_end = timer_start + make_interval(secs => planned_duration / 1000) + 
+								                   make_interval(secs => coalesce(duration_paused, 0) / 1000)
+								   WHERE id = ${timer.id}`;
 			}
-		});
+		}
 
 		// check for running timers again
 		runningTimers = await database.getRunningTimers(req.user.id);
@@ -35,19 +39,17 @@ export default {
 			return;
 		}
 
-		//const timerIntervals = await database.getTimerIntervals(req.user.id);
-		//const timersOlderThanOneHour = timerIntervals.filter((timer) => timer.timer_end! <= utils.datetimeToUTC(new Date()).getTime() - 1000 * 60 * 60);
 		const timerIntervalsYoungerThanOneHour = await database.sql`SELECT * FROM timer_interval WHERE timer_end > now() - interval '1 hour'`;
 
-		let workSessionId = "";
-
-		if (timerIntervalsYoungerThanOneHour.length > 0) {
-			workSessionId = timerIntervalsYoungerThanOneHour[0].work_session_id;
-		} else {
-			workSessionId = await database.createNewWorkSession(req.user.id);
-		}
+		const workSessionId: string =
+			timerIntervalsYoungerThanOneHour.length > 0 ?
+				timerIntervalsYoungerThanOneHour[0].work_session_id : await database.createNewWorkSession(req.user.id);
 		
 
+		if(!req.body) {
+			res.status(400).send("No duration provided");
+			return;
+		}
 		const { duration }: { duration: number } = req.body;
 
 		res.json({

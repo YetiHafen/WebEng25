@@ -4,8 +4,9 @@
 		<a class="selected">Rückblick</a>
 	</div>
 
+	<button onclick="clearHistory()">Verlauf löschen</button>
 	<div class="history-container">
-
+	
 
 		<div class="history-list">
 			{{#each history}}
@@ -28,15 +29,15 @@
 							<td>{{this.type}}</td>
 						</tr>
 						<tr>
-							<td>Start</td>
-							<td>{{this.timer_start}}</td>
+							<td>Gestartet am</td>
+							<td data-timer-start-utc="{{this.timer_start}}"></td>
 						</tr>
 						<tr>
-							<td>End</td>
-							<td>{{this.timer_end}}</td>
+							<td>Beented am</td>
+							<td data-timer-end-utc="{{this.timer_end}}"></td>
 						</tr>
 						<tr>
-							<td>planned duration</td>
+							<td>Geplante Zeit</td>
 							<td>{{this.planned_duration}}</td>
 						</tr>
 					</table>
@@ -49,4 +50,43 @@
 <div class="popup-container">
 
 </div>
+
+<script>
+	document.querySelectorAll('.history-item').forEach(item => {
+		const timerStart = item.querySelector('td[data-timer-start-utc]');
+		if (timerStart) {
+			const utcDate = new Date(timerStart.getAttribute('data-timer-start-utc') + "Z");
+			timerStart.textContent = utcDate.toLocaleString();
+		}
+
+		const timerEnd = item.querySelector('td[data-timer-end-utc]');
+		if (timerEnd) {
+			const timeAttribute = timerEnd.getAttribute('data-timer-end-utc');
+			if (!timeAttribute) {
+				timerEnd.textContent = 'Noch aktiv';
+				return; // Skip processing if no end time is set
+			}
+			const utcDate = new Date(timerEnd.getAttribute('data-timer-end-utc') + "Z");
+			timerEnd.textContent = utcDate.toLocaleString();
+		}
+	});
+
+	function clearHistory() {
+		fetch('/api/history/clear', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		}).then(response => {
+			if (response.ok) {
+				location.reload();
+			} else {
+				alert('Failed to clear history.');
+			}
+		}).catch(error => {
+			console.error('Error clearing history:', error);
+			alert('An error occurred while clearing history.');
+		});
+	}
+</script>
 

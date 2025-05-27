@@ -1,0 +1,98 @@
+@font-face {
+	font-family: 'poetsenone';
+	src: url('./assets/fonts/PoetsenOne-Regular.ttf') format('truetype');
+}
+
+* {
+	font-family: 'poetsenone', sans-serif;
+	color: white;
+}
+
+body, html {
+	margin: 0;
+	padding: 0;
+	font-family: Arial, sans-serif;
+	background-color: black;
+}
+
+body {
+	width: 300px;
+	height: 400px;
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.timer-container {
+	width: 250px;
+	min-width: 250px;
+	height: 250px;
+	min-height: 250px;
+	margin: 20px 0;
+
+	.timer-ring {
+		background-color: #232323;
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		background: conic-gradient(#0084FF 0deg 45deg, #232323 45deg 360deg);
+
+		.timer-center {
+			background-color: black;
+			width: calc(100% - 40px);
+			height: calc(100% - 40px);
+			border-radius: 50%;
+
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			color: white;
+			font-size: x-large;
+
+			p, h1 {
+				margin: 0;
+			}
+		}
+	}
+}
+
+button {
+	background-color: #353535;
+	color: white;
+	border: none;
+	border-radius: 5px;
+	margin: 10px;
+	padding: 10px;
+	cursor: pointer;
+
+	&:hover {
+		background-color: #303030;
+	}
+}
+
+.timer-controls {
+	display: flex;
+	justify-content: space-around;
+	gap: 20px;
+
+	button {
+		height: 80px;
+		width: 100%;
+		background-color: #232323;
+
+		svg {
+			width: 100%;
+			height: 100%;
+		}
+
+		&.button-type-square {
+			width: 80px;
+			min-width: 80px;
+		}
+	}
+}

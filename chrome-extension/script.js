@@ -9,8 +9,20 @@ async function loadTimer() {
 		return;
 	}
 
+	if (res.status === 204) {
+		console.log('No active timer');
+		document.getElementById('timer-info-text').textContent = 'Inactive';
+		return;
+	}
+
 	const data = await res.json();
 	console.log('Current timer data:', data);
+
+	if (data.type === 'work') {
+		document.getElementById('timer-info-text').textContent = 'Work Timer';
+	} else if (data.type === 'break') {
+		document.getElementById('timer-info-text').textContent = 'Break Timer';
+	}
 
 
 }
@@ -105,6 +117,51 @@ async function pollTimerStatus() {
 
 	const data = await res.json();
 	timerStatus.textContent = JSON.stringify(data, null, 2);
+}
+
+function renderTimer() {
+
+	if (timerState === "paused") {
+
+	}
+
+	timeLeft = timerEnd - new Date() + pauseDuration;
+	const totalSeconds = Math.floor(timeLeft / 1000);
+	const minutes = Math.floor(totalSeconds / 60);
+	const seconds = totalSeconds % 60;
+
+	const percentageElapsed = map(timeLeft, 0, timerDuration, 0, 360);
+
+	updateTimerText(timeLeft);
+	updateTimerRing(timeLeft, timerDuration);
+	if (timeLeft > 0 && !timerCanceled) {
+		requestAnimationFrame(renderTimer);
+	} else {
+		//timerCountdownText.innerHTML = "00:00";
+		resetTimer();
+		timerState = "done";
+	}
+
+}
+
+function updateTimerText(time) {
+	const totalSeconds = Math.floor(time / 1000);
+	const minutes = Math.floor(totalSeconds / 60);
+	const seconds = totalSeconds % 60;
+
+	timerCountdownText.innerHTML = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
+}
+
+function updateTimerRing(time, duration) {
+	const percentageElapsed = map(time, 0, duration, 0, 360);
+
+	let color = "#0084FF";
+	if (timerState === "paused") {
+		color = "#FF9800";
+	}
+
+	const deg = percentageElapsed;
+	timerRing.style.background = `conic-gradient(${color} 0deg ${deg}deg,#232323 ${deg}deg 360deg)`
 }
 
 loadTimer()

@@ -51,6 +51,9 @@ app.get('/', async (req, res) => {
 		res.status(401).send("Not Authenticated");
 		return;
 	}
+
+	await database.updatePendingTimers(req.user.id);
+
 	const timer = await database.getCurrentTimerInterval(req.user.id);
 
 	res.render("index", {
@@ -62,7 +65,15 @@ app.get('/', async (req, res) => {
 
 app.get('/history', async (req, res) => {
 
-	const result = await database.sql`SELECT * FROM work_session WS, timer_interval TI, "user" US WHERE US.id = WS.user_id AND WS.id = TI.work_session_id ORDER BY TI.timer_start`;
+
+	if(!req.user) {
+		res.status(401).send("Not Authenticated");
+		return;
+	}
+
+	await database.updatePendingTimers(req.user.id);
+
+	const result = await database.sql`SELECT * FROM work_session WS, timer_interval TI, "user" US WHERE US.id = WS.user_id AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
 
 	console.log("result", result);
 
@@ -85,6 +96,8 @@ app.post('/api/timer/start', api.startTimer);
 app.post('/api/timer/stop', api.stopTimer);
 app.post('/api/timer/pause', api.pauseTimer);
 app.post('/api/timer/continue', api.continueTimer);
+
+app.post('/api/history/clear', api.clearHistory)
 
 app.post('/api/timer/start2', async (req, res) => {
 

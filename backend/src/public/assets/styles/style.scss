@@ -271,6 +271,14 @@ button {
 			&.item-break {
 				border-left: 10px solid #ffa724;
 			}
+
+			table {
+				tr :last-child {
+					color: #d1d1d1;
+				}
+			}
+
+			
 	
 			
 		}

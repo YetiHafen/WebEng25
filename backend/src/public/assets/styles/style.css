@@ -247,5 +247,8 @@ button:hover {
 .history-container .history-list .history-item.item-break {
   border-left: 10px solid #ffa724;
 }
+.history-container .history-list .history-item table tr :last-child {
+  color: #d1d1d1;
+}
 
 /*# sourceMappingURL=style.css.map */

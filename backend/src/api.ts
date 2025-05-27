@@ -150,5 +150,16 @@ export default {
 		}
 
 		res.json(timers[0]);
+	},
+	clearHistory: async (req: express.Request, res: express.Response) => {
+		if (!req.user) {
+			res.status(401).send("Not Authenticated");
+			return;
+		}
+
+		await database.sql`DELETE FROM timer_interval WHERE work_session_id IN (SELECT id FROM work_session WHERE user_id = ${req.user.id})`;
+		await database.sql`DELETE FROM work_session WHERE user_id = ${req.user.id}`;
+
+		res.json({message: "History cleared"});
 	}
 }

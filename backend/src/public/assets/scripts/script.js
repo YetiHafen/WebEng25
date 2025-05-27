@@ -1,4 +1,5 @@
 let timerDuration = 25 * 60 * 1000;
+let timerType = "work";
 let timerState = "done";
 let timerCanceled = false;
 const settingsPopup = document.getElementsByClassName("settings-popup-container")[0];
@@ -24,9 +25,7 @@ document.getElementById("timer-start-stop").addEventListener("click", function (
 });
 
 document.getElementById("timer-cancel").addEventListener("click", function () {
-	if (timeLeft > 0) {
-		timerCanceled = true;
-	}
+	stopTimer();
 });
 
 document.getElementById("settings-save").addEventListener("click", function () {
@@ -111,6 +110,23 @@ function resetTimer() {
 	timerRing.style.background = `conic-gradient(#232323 0deg 360deg,#232323 0deg 360deg)`
 }
 
+function stopTimer() {
+	fetch("/api/timer/stop", {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json"
+		}
+	}).then(response => {
+		if (response.ok) {
+			console.log("Timer stopped successfully");
+			resetTimer();
+			timerState = "done";
+		} else {
+			console.error("Failed to stop timer");
+		}
+	});
+}
+
 function pauseTimer() {
 	fetch("/api/timer/pause", {
 		method: "POST",
@@ -171,8 +187,9 @@ function map(value, in_min, in_max, out_min, out_max) {
 
 resetTimer();
 
-
-if (backend_active) {
+console.log("backend_active: " + backend_active);
+if (backend_active === "true") {
+	timerDuration = parseInt(backend_planned_duration);
 	timerState = backend_state;
 	timerStart = backend_timer_start;
 	timerEnd = parseInt(timerStart) + parseInt(backend_planned_duration);

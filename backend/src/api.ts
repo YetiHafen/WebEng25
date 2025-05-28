@@ -1,6 +1,5 @@
 import express from "express";
 import database from "./database";
-import utils from "./utils";
 
 export default {
 	hello: async (req: express.Request, res: express.Response) => {
@@ -54,7 +53,7 @@ export default {
 			return;
 		}
 
-		database.updatePendingTimers(req.user.id);
+		await database.updatePendingTimers(req.user.id);
 		const timer = await database.getCurrentTimerInterval(req.user.id);
 
 		console.log("Stopping timer", timer);
@@ -78,7 +77,7 @@ export default {
 			return;
 		}
 
-		database.updatePendingTimers(req.user.id);
+		await database.updatePendingTimers(req.user.id);
 
 		const timer = await database.getCurrentTimerInterval(req.user.id)
 
@@ -107,7 +106,7 @@ export default {
 			return;
 		}
 
-		database.updatePendingTimers(req.user.id);
+		await database.updatePendingTimers(req.user.id);
 
 		const timer = await database.getCurrentTimerInterval(req.user.id);
 
@@ -130,7 +129,7 @@ export default {
 			return;
 		}
 
-		database.updatePendingTimers(req.user.id);
+		await database.updatePendingTimers(req.user.id);
 
 		const timers = await database.getTimerIntervals(req.user.id);
 		res.json(timers);
@@ -141,7 +140,7 @@ export default {
 			return;
 		}
 
-		database.updatePendingTimers(req.user.id);
+		await database.updatePendingTimers(req.user.id);
 		const timers = await database.getRunningTimers(req.user.id);
 
 		if (timers.length === 0) {

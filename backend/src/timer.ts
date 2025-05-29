@@ -49,7 +49,7 @@ export default {
 
 		const result = await database.sql`
 					UPDATE timer_interval
-					SET state = 'paused', time_elapsed = extract(epoch from now() - timer_start - make_interval(secs => duration_paused / 1000)) * 1000
+					SET state = 'paused', time_elapsed = extract(epoch from now() - timer_start - make_interval(secs => coalesce(duration_paused, 0) / 1000)) * 1000
 					WHERE id = ${currentTimer.id}
 					RETURNING time_elapsed;`;
 
@@ -70,8 +70,8 @@ export default {
 		const result = await database.sql`
 			UPDATE timer_interval
 			SET state = 'running',
-			    duration_paused = extract(epoch from now() - timer_start - make_interval(secs => time_elapsed / 1000)
-			                                             + make_interval(secs => duration_paused / 1000)) * 1000
+			    duration_paused = extract(epoch from now() - timer_start - make_interval(secs => coalesce(time_elapsed, 0) / 1000)
+			                                             + make_interval(secs => coalesce(duration_paused, 0) / 1000)) * 1000
 			WHERE id = ${timer.id}
 			RETURNING duration_paused;`;
 

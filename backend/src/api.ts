@@ -1,5 +1,6 @@
 import express from "express";
 import database from "./database";
+import timer from "./timer";
 
 export default {
 	hello: async (req: express.Request, res: express.Response) => {
@@ -15,37 +16,23 @@ export default {
 			return;
 		}
 
-		// change state of finished timer to done
-		await database.updatePendingTimers(req.user.id);
-
-		// check for running timers again
-		const runningTimers = await database.getRunningTimers(req.user.id);
-		if (runningTimers.length > 0) {
-			res.status(400).send("Timer already running");
-			return;
-		}
-
-		const timerIntervalsYoungerThanOneHour = await database.sql`SELECT * FROM timer_interval WHERE timer_end > now() - interval '1 hour'`;
-
-		const workSessionId: string =
-			timerIntervalsYoungerThanOneHour.length > 0 ?
-				timerIntervalsYoungerThanOneHour[0].work_session_id : await database.createNewWorkSession(req.user.id);
-		
-
 		if(!req.body) {
 			res.status(400).send("No duration provided");
 			return;
 		}
 		const { duration }: { duration: number } = req.body;
 
-		const timerId = await database.createNewTimer(req.user.id, duration, workSessionId);
+		const creation = await timer.startTimer(req.user.id, duration);
 
-		res.json({
-			message: `Timer started with work duration ${duration}`,
-			duration: duration,
-			timer_id: timerId,
-		});
-
+		if(creation.success) {
+			res.json({
+				message: `Timer started with work duration ${duration}`,
+				duration: duration,
+				timer_id: creation.timerId,
+			});
+		} else {
+			res.status(400).send(creation.errorText);
+		}
 	},
 	stopTimer: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {
@@ -53,22 +40,15 @@ export default {
 			return;
 		}
 
-		await database.updatePendingTimers(req.user.id);
-		const timer = await database.getCurrentTimerInterval(req.user.id);
+		const stopResult = await timer.stopTimer(req.user.id);
 
-		console.log("Stopping timer", timer);
-
-		if (!timer || timer.state !== 'running') {
-			res.status(400).json({error: "No running timer found"});
+		if (!stopResult.success) {
+			res.status(400).send(stopResult.errorText);
 			return;
 		}
 
-		await database.sql`UPDATE timer_interval SET timer_end = now(), state = 'done' WHERE id = ${timer.id}`;
-
-
 		res.json({
-			message: "Timer stopped",
-			id: timer.id,
+			message: "Timer stopped"
 		});
 	},
 	pauseTimer: async (req: express.Request, res: express.Response) => {
@@ -77,28 +57,13 @@ export default {
 			return;
 		}
 
-		await database.updatePendingTimers(req.user.id);
+		const result = await timer.pauseTimer(req.user.id);
 
-		const timer = await database.getCurrentTimerInterval(req.user.id)
-
-		if (!timer || timer.state !== 'running') {
-			res.status(400).json({error: "No running timer found"});
+		if (!result.success) {
+			res.status(400).send(result.errorText);
 			return;
 		}
-
-		const now = new Date().getTime();
-		const timeElapsed = now - timer.timer_start - timer.duration_paused;
-		console.log("Time elapsed for pause:", now, timer.timer_start, timer.duration_paused, timeElapsed);
-
-		const result = await database.sql`SELECT * FROM timer_interval WHERE state = 'running' LIMIT 1`;
-		if (result.length === 0) {
-			res.status(400).json({error: "No running timer found"});
-			return;
-		}
-
-		await database.sql`UPDATE timer_interval SET state = 'paused', time_elapsed = ${timeElapsed} WHERE id = ${timer.id}`;
-
-		res.json({message: "Timer paused", timeElapsed: timeElapsed});
+		res.json({message: "Timer paused", timeElapsed: result.timeElapsed});
 	},
 	continueTimer: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {
@@ -106,22 +71,13 @@ export default {
 			return;
 		}
 
-		await database.updatePendingTimers(req.user.id);
-
-		const timer = await database.getCurrentTimerInterval(req.user.id);
-
-		if (!timer || timer.state !== 'paused') {
-			res.status(400).json({error: "No paused timer found"});
+		const result = await timer.continueTimer(req.user.id);
+		if (!result.success) {
+			res.status(400).send(result.errorText);
 			return;
 		}
 
-		const now = new Date().getTime();
-		const durationPaused = now - timer.timer_start - timer.time_elapsed;
-		console.log("Duration paused for continue:", durationPaused);
-
-		await database.sql`UPDATE timer_interval SET state = 'running', duration_paused = ${durationPaused} WHERE id = ${timer.id}`;
-
-		res.json({message: "Timer continued", durationPaused: durationPaused});
+		res.json({message: "Timer continued", newDurationPaused: result.newDurationPaused});
 	},
 	listTimers: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {

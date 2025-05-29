@@ -8,7 +8,7 @@ import utils from './utils';
 import auth from "./auth";
 import bodyParser from 'body-parser';
 import api from './api';
-import fetch from 'node-fetch';
+import timer from "./timer";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -107,21 +107,18 @@ app.post('/timer/start', async (req, res) => {
 		res.status(400).send("No duration provided");
 		return;
 	}
+	let duration: number;
 
-	const minutes = parseInt(req.body.minutes);
-	const seconds = parseInt(req.body.seconds);
+	try {
+		const minutes = parseInt(req.body.minutes);
+		const seconds = parseInt(req.body.seconds);
+		duration = (minutes * 60 + seconds) * 1000;
+	} catch {
+		res.status(400).send("Invalid duration provided");
+		return;
+	}
 
-	const duration = (minutes * 60 + seconds) * 1000;
-
-	await fetch(`http://localhost:${PORT}/api/timer/start`, {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({
-			duration: duration
-		})
-	});
+	await timer.startTimer(req.user.id, duration);
 	res.redirect('/');
 });
 
@@ -131,14 +128,8 @@ app.post('/timer/stop', async (req, res) => {
 		return;
 	}
 
-	await fetch(`http://localhost${PORT}/api/timer/stop`, {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-	})
+	await timer.stopTimer(req.user.id);
 
-	console.log(req.body);
 	res.redirect('/');
 });
 
@@ -149,28 +140,17 @@ app.post('/timer/pausecontinue', async (req, res) => {
 	}
 
 	await database.updatePendingTimers(req.user.id);
-	const timer = await database.getCurrentTimerInterval(req.user.id);
+	const currentTimer = await database.getCurrentTimerInterval(req.user.id);
 
-	if (timer) {
-		if (timer.state === 'running') {
-			await fetch(`http://localhost:${PORT}/api/timer/pause`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-			});
+	if (currentTimer) {
+		if (currentTimer.state === 'running') {
+			await timer.pauseTimer(req.user.id);
 		}
-		else if (timer.state === 'paused') {
-			await fetch(`http://localhost:${PORT}/api/timer/continue`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-			});
+		else if (currentTimer.state === 'paused') {
+			await timer.continueTimer(req.user.id);
 		}
 	}
 
-	console.log(req.body);
 	res.redirect('/');
 });
 

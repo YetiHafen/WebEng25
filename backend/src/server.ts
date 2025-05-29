@@ -74,7 +74,7 @@ app.get('/history', async (req, res) => {
 
 	await database.updatePendingTimers(req.user.id);
 
-	const result = await database.sql`SELECT * FROM work_session WS, timer_interval TI, "user" US WHERE US.id = WS.user_id AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
+	const result = await database.sql`SELECT TI.id, WS.user_id FROM work_session WS, timer_interval TI, "user" US WHERE US.id = WS.user_id AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
 
 	console.log("result", result);
 
@@ -86,7 +86,7 @@ app.get('/history', async (req, res) => {
 	}
 
 	res.render("history", {
-		username: req.user?.name ?? "default",
+		username: req.user.name,
 		history: result,
 	});
 });
@@ -103,17 +103,25 @@ app.post('/timer/start', async (req, res) => {
 		return;
 	}
 
-	await fetch('http://localhost:3000/api/timer/start', {
+	if(!req.body) {
+		res.status(400).send("No duration provided");
+		return;
+	}
+
+	const minutes = parseInt(req.body.minutes);
+	const seconds = parseInt(req.body.seconds);
+
+	const duration = (minutes * 60 + seconds) * 1000;
+
+	await fetch(`http://localhost:${PORT}/api/timer/start`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
 		},
 		body: JSON.stringify({
-			duration: 60000
+			duration: duration
 		})
-	})
-	
-	console.log(req.body);
+	});
 	res.redirect('/');
 });
 
@@ -123,7 +131,7 @@ app.post('/timer/stop', async (req, res) => {
 		return;
 	}
 
-	await fetch('http://localhost:3000/api/timer/stop', {
+	await fetch(`http://localhost${PORT}/api/timer/stop`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
@@ -140,12 +148,12 @@ app.post('/timer/pausecontinue', async (req, res) => {
 		return;
 	}
 
-	database.updatePendingTimers(req.user.id);
+	await database.updatePendingTimers(req.user.id);
 	const timer = await database.getCurrentTimerInterval(req.user.id);
 
 	if (timer) {
 		if (timer.state === 'running') {
-			await fetch('http://localhost:3000/api/timer/pause', {
+			await fetch(`http://localhost:${PORT}/api/timer/pause`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
@@ -153,7 +161,7 @@ app.post('/timer/pausecontinue', async (req, res) => {
 			});
 		}
 		else if (timer.state === 'paused') {
-			await fetch('http://localhost:3000/api/timer/continue', {
+			await fetch(`http://localhost:${PORT}/api/timer/continue`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',

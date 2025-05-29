@@ -13,8 +13,7 @@
 	</div>
 
 	<div class="timer-controls">
-		<form action="/timer/start" method="post">
-			<input type="hidden" name="duration" value="60000">
+		<form id="start-form" action="/timer/start" method="post">
 			<input type="submit" id="timer-start" value="start">
 		</form>
 		<button class="button-type-square" id="settings">
@@ -53,14 +52,14 @@
 		<div class="time-input">
 			<div class="time-input-field">
 				<button class="val-up" onclick="this.parentNode.querySelector('input').stepUp()">+</button>
-				<input id="time-input-learn-minutes" type="number" min="0" max="99" value="25">
+				<input form="start-form" name="minutes" id="time-input-learn-minutes" type="number" min="0" max="99" value="25">
 				<button class="val-down" onclick="this.parentNode.querySelector('input').stepDown()">-</button>
 			</div>
 
 			<span>:</span>
 			<div class="time-input-field">
 				<button class="val-up" onclick="this.parentNode.querySelector('input').stepUp()">+</button>
-				<input id="time-input-learn-seconds" type="number" min="0" max="59" value="00">
+				<input form="start-form" name="seconds" id="time-input-learn-seconds" type="number" min="0" max="59" value="00">
 				<button class="val-down" onclick="this.parentNode.querySelector('input').stepDown()">-</button>
 			</div>
 		</div>

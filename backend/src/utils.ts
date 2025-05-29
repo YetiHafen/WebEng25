@@ -30,9 +30,16 @@ function dbTimeToLocalUnix(dbTime: string): number {
     return parseDbTimeToLocal(dbTime).getTime();
 }
 
+function formatDuration(duration: number): string {
+	const minutes = Math.floor(duration / 60000);
+	const seconds = Math.floor((duration % 60000) / 1000);
+	return `${String('0' + minutes).slice(-2)}:${String('0' + seconds).slice(-2)}`;
+}
+
 export default {
     datetimeToLocal: datetimeToLocal,
     datetimeToUTC: datetimeToUTC,
     parseDbTimeToLocal: parseDbTimeToLocal,
-    dbTimeToLocalUnix: dbTimeToLocalUnix
+    dbTimeToLocalUnix: dbTimeToLocalUnix,
+	formatDuration: formatDuration,
 };

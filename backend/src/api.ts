@@ -150,6 +150,25 @@ export default {
 
 		res.json(timers[0]);
 	},
+	listHistory: async (req: express.Request, res: express.Response) => {
+		if (!req.user) {
+			res.status(401).send("Not Authenticated");
+			return;
+		}
+
+		database.updatePendingTimers(req.user.id);
+
+		const result = await database.sql`
+			SELECT * FROM work_session WS
+			JOIN timer_interval TI ON WS.id = TI.work_session_id
+			JOIN "user" US ON US.id = WS.user_id
+			WHERE US.id = ${req.user.id}
+			ORDER BY TI.timer_start DESC
+		`;
+
+		console.log("History result", result);
+		res.json(result);
+	},
 	clearHistory: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {
 			res.status(401).send("Not Authenticated");

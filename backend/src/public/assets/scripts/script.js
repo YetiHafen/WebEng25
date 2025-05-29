@@ -46,6 +46,8 @@ let timerStart = 0;
 let timerEnd = 0;
 let pauseDuration = 0;
 
+let timePaused = 0;
+
 function startTimer() {
 	if (timeLeft > 0) {
 		alert("Timer is already running");
@@ -90,7 +92,7 @@ function renderTimer() {
 	updateTimerText(timeLeft);
 	updateTimerRing(timeLeft, timerDuration);
 	if (timeLeft > 0 && !timerCanceled) {
-		requestAnimationFrame(renderTimer);
+		if (timerState === "running") requestAnimationFrame(renderTimer);
 	} else {
 		//timerCountdownText.innerHTML = "00:00";
 		resetTimer();
@@ -137,6 +139,7 @@ function pauseTimer() {
 		if (response.ok) {
 			console.log("Timer paused successfully");
 			timerState = "paused";
+			timePaused = new Date();
 		} else {
 			console.error("Failed to pause timer");
 		}
@@ -189,11 +192,14 @@ resetTimer();
 
 console.log("backend_active: " + backend_active);
 if (backend_active === "true") {
+	
 	timerDuration = parseInt(backend_planned_duration);
 	timerState = backend_state;
 	timerStart = backend_timer_start;
 	timerEnd = parseInt(timerStart) + parseInt(backend_planned_duration);
 	timeLeft = timerEnd - new Date();
+	
+	console.log("timePaused: " + timePaused);
 
 	console.log("timer end: " + new Date(Date.UTC(timerEnd)));
 	console.log("time left: " + timeLeft);

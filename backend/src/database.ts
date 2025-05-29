@@ -175,7 +175,9 @@ async function updatePendingTimers(userId: string) {
 				SET state = 'done', 
 					timer_end = timer_start + make_interval(secs => planned_duration / 1000) + 
 						make_interval(secs => coalesce(duration_paused, 0) / 1000)
-				WHERE state = 'running' AND now() - timer_start > make_interval(secs => planned_duration / 1000)`;
+				WHERE state = 'running' AND now() - timer_start > 
+				                            (make_interval(secs => planned_duration / 1000)
+				                                 + make_interval(secs => coalesce(duration_paused, 0) / 1000));`;
 }
 
 export default {

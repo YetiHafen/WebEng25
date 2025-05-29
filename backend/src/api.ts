@@ -156,7 +156,7 @@ export default {
 			return;
 		}
 
-		database.updatePendingTimers(req.user.id);
+		await database.updatePendingTimers(req.user.id);
 
 		const result = await database.sql`
 			SELECT * FROM work_session WS

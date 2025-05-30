@@ -45,6 +45,8 @@ app.use(bodyParser.json())
 app.use(express.static(path.join(__dirname, 'public')))
 app.use(auth.determineUser);
 
+app.get('/oauth/callback', auth.oauthCallback);
+
 app.get('/', async (req, res) => {
 	console.log("user id", req.user?.id);
 	if(!req.user) {

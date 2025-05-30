@@ -17,7 +17,6 @@ await database.initDb();
 
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 const hbs = expressHandlebars.create({
 	helpers: {
@@ -170,7 +169,8 @@ app.get('/api/history/list', api.listHistory);
 app.post('/api/history/clear', api.clearHistory)
 
 
+if(!process.env.PORT) throw new Error("PORT not set");
 
-app.listen(PORT, () => {
-	console.log(`server is listening on port ${PORT}`)
+app.listen(parseInt(process.env.PORT), () => {
+	console.log(`server is listening on port ${process.env.PORT}`)
 })

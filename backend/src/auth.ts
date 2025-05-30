@@ -1,7 +1,7 @@
 import express from "express";
-import database from "./database";
-import {OpenIdConfig} from "./types";
+import {TokenResponse} from "./types";
 import utils from "./utils";
+import jtw from "./jtw";
 
 if(!process.env.OPENID_CONFIG_URL) throw new Error("OPENID_CONFIG_URL not set");
 if(!process.env.OAUTH_CLIENT_ID) throw new Error("OAUTH_CLIENT_ID not set");
@@ -20,28 +20,26 @@ export default {
 			return next();
 		}
 
+		// identify user from token
+		if (req.cookies.token) {
+			const tokenData = await jtw.decodeToken(req.cookies.token);
+			if(tokenData) {
+				req.user = tokenData;
+				return next();
+			}
+		}
+
 		// redirect to auth provider
-		const config = await getOpenIdConfig();
+		const config = await utils.getOpenIdConfig(OPENID_CONFIG_URL);
 		const auth_url: string = config.authorization_endpoint;
 
 		const redirectUri = `${req.protocol}://${req.host}/oauth/callback`;
 
 		res.redirect(`${auth_url}?response_type=code&client_id=pomodoro&redirect_uri=${encodeURIComponent(redirectUri)}&scope=email`);
-		return;
-		const defaultUser = await database.sql`SELECT id FROM "user" LIMIT 1`;
-		const defaultUserId = defaultUser[0]?.id;
-
-		if(defaultUserId) {
-			req.user = {
-				name: "Default User",
-				id: defaultUserId,
-			};
-		}
-		next();
 	},
 
 	oauthCallback: async (req: express.Request, res: express.Response, next: express.NextFunction) => {
-		const config = await getOpenIdConfig();
+		const config = await utils.getOpenIdConfig(OPENID_CONFIG_URL);
 		const token_url: string = config.token_endpoint;
 		const response = await fetch(token_url, {
 			method: 'POST',
@@ -57,13 +55,9 @@ export default {
 			})
 		});
 
-		console.log("token response: ", await response.json());
-		res.send("asdf");
+		const tokenResponse = await response.json() as TokenResponse;
+
+		res.setHeader("Set-Cookie", `token=${tokenResponse.access_token}; HttpOnly; Path=/; MaxAge=${tokenResponse.expires_in}`);
+		res.redirect("/");
 	},
-}
-
-
-async function getOpenIdConfig(): Promise<OpenIdConfig> {
-	const response = await fetch(OPENID_CONFIG_URL);
-	return await response.json() as any;
 }

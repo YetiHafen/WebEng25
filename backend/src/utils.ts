@@ -36,10 +36,22 @@ function formatDuration(duration: number): string {
 	return `${String('0' + minutes).slice(-2)}:${String('0' + seconds).slice(-2)}`;
 }
 
+function b64encode(str: string): string {
+	const buf = Buffer.from(str, 'utf-8');
+	return buf.toString('base64');
+}
+
+function b64decode(str: string): string {
+	const buf = Buffer.from(str, 'base64');
+	return buf.toString('utf-8');
+}
+
 export default {
     datetimeToLocal: datetimeToLocal,
     datetimeToUTC: datetimeToUTC,
     parseDbTimeToLocal: parseDbTimeToLocal,
     dbTimeToLocalUnix: dbTimeToLocalUnix,
 	formatDuration: formatDuration,
+	b64encode: b64encode,
+	b64decode: b64decode,
 };

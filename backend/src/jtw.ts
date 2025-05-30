@@ -1,0 +1,56 @@
+import crypto from "node:crypto";
+import utils from "./utils";
+import {JwksResponse, Token, User} from "./types";
+
+if(!process.env.OPENID_CONFIG_URL) throw new Error("OPENID_CONFIG_URL not set");
+const OPENID_CONFIG_URL = process.env.OPENID_CONFIG_URL;
+
+export default {
+
+	decodeToken: async (token: string): Promise<User & Token | null>  => {
+		const [encodedHeader, encodedPayload, signature] = token.split('.');
+		const header = JSON.parse(utils.b64decode(encodedHeader));
+		const payload = JSON.parse(utils.b64decode(encodedPayload));
+
+		if(header.alg !== 'RS256') return null;
+		if(header.typ !== 'JWT') return null;
+
+		const signatureBuffer = Buffer.from(signature, 'base64url');
+
+		const key = await getSigningKey(header.kid);
+
+		if(!key) {
+			console.log("error no key");
+			return null;
+		}
+
+		const verify = crypto.createVerify('RSA-SHA256');
+		verify.update(`${encodedHeader}.${encodedPayload}`);
+
+		if(verify.verify(key, signatureBuffer)) {
+			let data = payload;
+			data.id = payload.sub;
+			return data as User & Token;
+		}
+		return null;
+	}
+
+}
+
+async function getSigningKey(keyId: string): Promise<string | null> {
+	const config = await utils.getOpenIdConfig(OPENID_CONFIG_URL);
+	const jwks_uri: string = config.jwks_uri;
+
+	const response = await fetch(jwks_uri);
+	const keys = (await response.json() as JwksResponse).keys;
+
+	for(const key of keys) {
+		if(key.alg === 'RS256' && key.use === 'sig' && key.kid === keyId) {
+			return crypto.createPublicKey({ key: key, format: 'jwk'}).export({
+				format: 'pem',
+				type: 'spki'
+			}).toString();
+		}
+	}
+	return null;
+}

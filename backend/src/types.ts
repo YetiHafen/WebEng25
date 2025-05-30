@@ -1,6 +1,33 @@
 export type User = {
 	id: string;
-	name: string;
+	name?: string;
+	perferred_username: string;
+	given_name?: string;
+	family_name?: string;
+	email?: string;
+	email_verified: boolean;
+}
+
+export type Token = {
+	exp: number;
+	iat: number;
+	auth_time: number;
+	jti: string;
+	iss: string;
+	aud: string;
+	sub: string;
+	typ: string;
+	azp: string;
+	sid: string;
+	acr: string;
+	allowed_origins: string[];
+	realm_access: {
+		roles: string[]
+	};
+	resource_access: {
+		roles: string[]
+	};
+	scope: string;
 }
 
 export type OldTimerInterval = {
@@ -94,4 +121,28 @@ export type OpenIdConfig = {
 		device_authorization_endpoint: string;
 	}
 	authorization_response_iss_parameter_supported: boolean;
+}
+
+export type TokenResponse = {
+	access_token: string;
+	expires_in: number;
+	refresh_expires_in: number;
+	refresh_token: string;
+	token_type: string;
+	session_state: string;
+	scope: string;
+}
+
+export type JwksResponse = {
+	keys: {
+		kid: string,
+		kty: string,
+		alg: string,
+		use: 'sig' | 'enc',
+		x5c: string[],
+		x5t: string,
+		x5tS256: string,
+		n: string,
+		e: string,
+	}[];
 }

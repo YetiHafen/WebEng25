@@ -2,6 +2,7 @@ import express from "express";
 import {TokenResponse} from "./types";
 import utils from "./utils";
 import jtw from "./jtw";
+import database from "./database";
 
 if(!process.env.OPENID_CONFIG_URL) throw new Error("OPENID_CONFIG_URL not set");
 if(!process.env.OAUTH_CLIENT_ID) throw new Error("OAUTH_CLIENT_ID not set");
@@ -25,6 +26,7 @@ export default {
 			const tokenData = await jtw.decodeToken(req.cookies.token);
 			if(tokenData) {
 				req.user = tokenData;
+				await database.sql`INSERT INTO "user" (id) VALUES (${req.user.id}) ON CONFLICT DO NOTHING;`;
 				return next();
 			}
 		}

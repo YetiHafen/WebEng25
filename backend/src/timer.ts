@@ -29,7 +29,7 @@ export default {
 		const timer = await database.getCurrentTimerInterval(userId);
 
 
-		if (!timer || timer.state !== 'running') {
+		if (!timer) {
 			return {success: false, errorText: "No running timer found"};
 		}
 

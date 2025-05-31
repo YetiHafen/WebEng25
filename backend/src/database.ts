@@ -177,7 +177,8 @@ async function updatePendingTimers(userId: string) {
 	await sql`UPDATE timer_interval 
 				SET state = 'done', 
 					timer_end = timer_start + make_interval(secs => planned_duration / 1000) + 
-						make_interval(secs => coalesce(duration_paused, 0) / 1000)
+						make_interval(secs => coalesce(duration_paused, 0) / 1000),
+					time_elapsed = extract(epoch from now() - timer_start) * 1000
 				WHERE state = 'running' AND now() - timer_start > 
 				                            (make_interval(secs => planned_duration / 1000)
 				                                 + make_interval(secs => coalesce(duration_paused, 0) / 1000));`;

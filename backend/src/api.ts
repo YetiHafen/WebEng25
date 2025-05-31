@@ -122,7 +122,6 @@ export default {
 			ORDER BY TI.timer_start DESC
 		`;
 
-		console.log("History result", result);
 		res.json(result);
 	},
 	clearHistory: async (req: express.Request, res: express.Response) => {

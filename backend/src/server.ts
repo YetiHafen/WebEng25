@@ -74,8 +74,6 @@ app.get('/history', async (req, res) => {
 
 	const result = await database.sql`SELECT TI.id AS timer_interval_id, TI.duration_paused, TI.timer_start, TI.timer_end, TI.planned_duration, TI.session_index, TI.notes, TI.state, TI.type, WS.id as work_session_id, WS.user_id FROM work_session WS, timer_interval TI, "user" US WHERE US.id = WS.user_id AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
 
-	console.log("result", result);
-
 	for (const row of result) {
 		const durationPaused = row.duration_paused || 0;
 
@@ -132,7 +130,6 @@ app.post('/timer/stop', async (req, res) => {
 });
 
 app.post('/timer/pausecontinue', async (req, res) => {
-	console.log("pausecontinue called");
 	if (!req.user) {
 		res.status(401).send("Not Authenticated");
 		return;
@@ -151,7 +148,6 @@ app.post('/timer/pausecontinue', async (req, res) => {
 	}
 
 	res.redirect('/');
-	console.log("pausecontinue finished");
 });
 
 // API Endpoints

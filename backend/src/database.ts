@@ -85,9 +85,6 @@ async function getCurrentTimerInterval(userId: string): Promise<ITimerInterval |
 			duration_paused: result[0].duration_paused || 0,
 		};
 
-		console.log("raw DB datetime:", result[0].timer_start.getTime());
-		console.log("Converted to local Unix time:", utils.datetimeToLocal(new Date(timer.timer_start)));
-
 		return timer;
 	}
     return null;
@@ -135,9 +132,6 @@ async function getRunningTimers(userId: string): Promise<ITimerInterval[]> {
 			time_elapsed: row.time_elapsed,
 			duration_paused: row.duration_paused,
 		};
-
-		console.log("raw DB datetime:", result[0].timer_start.getTime());
-		console.log("Converted to local Unix time:", timer.timer_start);
 
 		timers.push(timer);
 	}

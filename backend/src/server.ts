@@ -133,6 +133,7 @@ app.post('/timer/stop', async (req, res) => {
 });
 
 app.post('/timer/pausecontinue', async (req, res) => {
+	console.log("pausecontinue called");
 	if (!req.user) {
 		res.status(401).send("Not Authenticated");
 		return;
@@ -151,6 +152,7 @@ app.post('/timer/pausecontinue', async (req, res) => {
 	}
 
 	res.redirect('/');
+	console.log("pausecontinue finished");
 });
 
 // API Endpoints

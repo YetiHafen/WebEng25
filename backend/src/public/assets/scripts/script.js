@@ -14,20 +14,6 @@ settingsPopup.addEventListener("click", function (event) {
 	}
 });
 
-document.getElementById("timer-start-stop").addEventListener("click", function () {
-	if (timerState === "done") {
-		startTimer();	
-	} else if (timerState === "running") {
-		pauseTimer();
-	} else if (timerState === "paused") {
-		continueTimer();
-	}
-});
-
-document.getElementById("timer-cancel").addEventListener("click", function () {
-	stopTimer();
-});
-
 document.getElementById("settings-save").addEventListener("click", function () {
 	saveSettings();
 });
@@ -47,30 +33,7 @@ let timerEnd = 0;
 let pauseDuration = 0;
 
 let timePaused = 0;
-
-function startTimer() {
-	if (timeLeft > 0) {
-		alert("Timer is already running");
-		return;
-	}
-
-	timerState = "running";
-
-	timerStart = new Date();
-	timerEnd = new Date(timerStart.getTime() + timerDuration);
-
-	requestAnimationFrame(renderTimer);
-
-	fetch("/api/timer/start", {
-		method: "POST",
-		headers: {
-			"Content-Type": "application/json"
-		},
-		body: JSON.stringify({
-			duration: timerDuration
-		})
-	})
-}
+let timeElapsed = 0;
 
 const timerCountdownText = document.getElementById("timer-countdown-text");
 const timerRing = document.getElementsByClassName("timer-ring")[0];
@@ -78,11 +41,19 @@ const timerRing = document.getElementsByClassName("timer-ring")[0];
 
 function renderTimer() {
 
-	if (timerState === "paused") {
+	const now = Date.now();
+    let displayTimeElapsed;
+    if (timerState === "running") {
+        displayTimeElapsed = parseInt(backend_time_elapsed) + (now - timerStart);
+    } else {
+        displayTimeElapsed = parseInt(backend_time_elapsed);
+    }
+    timeElapsed = displayTimeElapsed;
+    timeLeft = timerDuration - timeElapsed;
 
-	}
+	
+	//timeLeft = timeElapsed
 
-	timeLeft = timerEnd - new Date() + pauseDuration;
 	const totalSeconds = Math.floor(timeLeft / 1000);
 	const minutes = Math.floor(totalSeconds / 60);
 	const seconds = totalSeconds % 60;
@@ -112,58 +83,6 @@ function resetTimer() {
 	timerRing.style.background = `conic-gradient(#232323 0deg 360deg,#232323 0deg 360deg)`
 }
 
-function stopTimer() {
-	fetch("/api/timer/stop", {
-		method: "POST",
-		headers: {
-			"Content-Type": "application/json"
-		}
-	}).then(response => {
-		if (response.ok) {
-			console.log("Timer stopped successfully");
-			resetTimer();
-			timerState = "done";
-		} else {
-			console.error("Failed to stop timer");
-		}
-	});
-}
-
-function pauseTimer() {
-	fetch("/api/timer/pause", {
-		method: "POST",
-		headers: {
-			"Content-Type": "application/json"
-		}
-	}).then(response => {
-		if (response.ok) {
-			console.log("Timer paused successfully");
-			timerState = "paused";
-			timePaused = new Date();
-		} else {
-			console.error("Failed to pause timer");
-		}
-	});
-}
-
-function continueTimer() {
-	fetch("/api/timer/continue", {
-		method: "POST",
-		headers: {
-			"Content-Type": "application/json"
-		}
-	}).then(response => {
-		if (response.ok) {
-			console.log("Timer continued successfully");
-			timerState = "running";
-			//timerEnd = new Date(timerStart.getTime() + timeLeft);
-			requestAnimationFrame(renderTimer);
-		} else {
-			console.error("Failed to continue timer");
-		}
-	});
-}
-
 function updateTimerText(time) {
 	const totalSeconds = Math.floor(time / 1000);
 	const minutes = Math.floor(totalSeconds / 60);
@@ -191,23 +110,27 @@ function map(value, in_min, in_max, out_min, out_max) {
 resetTimer();
 
 console.log("backend_active: " + backend_active);
+
 if (backend_active === "true") {
-	
-	timerDuration = parseInt(backend_planned_duration);
 	timerState = backend_state;
-	timerStart = backend_timer_start;
-	timerEnd = parseInt(timerStart) + parseInt(backend_planned_duration);
-	timeLeft = timerEnd - new Date();
-	
+    timerDuration = parseInt(backend_planned_duration);
+    timerStart = parseInt(backend_timer_start);
+	timePaused = parseInt(backend_duration_paused);
+    timeElapsed = parseInt(backend_time_elapsed);
+
+	timeLeft = timerDuration - timeElapsed - timePaused;
+
+	console.log("timerState: " + timerState);
+	console.log("timerDuration: " + timerDuration);
+	console.log("timerStart: " + timerStart);
 	console.log("timePaused: " + timePaused);
+	console.log("timeElapsed: " + timeElapsed);
+	console.log("timeLeft: " + timeLeft);
 
-	console.log("timer end: " + new Date(Date.UTC(timerEnd)));
-	console.log("time left: " + timeLeft);
+    updateTimerText(timeLeft);
+    updateTimerRing(timeLeft, timerDuration);
 
-	console.log("Timer is running");
-	console.log("Timer start: " + timerStart);
-
-	requestAnimationFrame(renderTimer);
-	updateTimerText(timeLeft);
-	updateTimerRing(timeLeft, timerDuration);
+	if (timerState === "running") {
+		requestAnimationFrame(renderTimer);
+	}
 }

@@ -28,9 +28,11 @@ export default {
 		verify.update(`${encodedHeader}.${encodedPayload}`);
 
 		if(verify.verify(key, signatureBuffer)) {
-			let data = payload;
+			let data = payload as User & Token;
 			data.id = payload.sub;
-			return data as User & Token;
+			// verify token is not expired
+			if(new Date(data.exp * 1000).getTime() < new Date().getTime()) return null;
+			return data;
 		}
 		return null;
 	}

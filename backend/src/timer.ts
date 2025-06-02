@@ -14,7 +14,10 @@ export default {
 		}
 
 		const timerIntervalsYoungerThanOneHour =
-			await database.sql`SELECT * FROM timer_interval WHERE timer_end > now() - interval '1 hour'`;
+			await database.sql`SELECT ti.work_session_id FROM timer_interval ti, work_session ws
+								WHERE ws.id = ti.work_session_id
+								AND ws.user_id = ${userId}
+								AND timer_end > now() - interval '1 hour'`;
 
 		const workSessionId: string =
 			timerIntervalsYoungerThanOneHour.length > 0 ?
@@ -33,7 +36,7 @@ export default {
 
 		return {success: true, timerId: timerId};
 	},
-	stopTimer: async (userId: string): Promise<{success: true} | {success: false, errorText: string}> => {
+	stopTimer: async (userId: string): Promise<{ success: true } | { success: false, errorText: string }> => {
 		await database.updatePendingTimers(userId);
 		const timer = await database.getCurrentTimerInterval(userId);
 
@@ -42,11 +45,14 @@ export default {
 			return {success: false, errorText: "No running timer found"};
 		}
 
-		await database.sql`UPDATE timer_interval SET timer_end = now(), state = 'done' WHERE id = ${timer.id}`;
+		await database.sql`UPDATE timer_interval
+						   SET timer_end = now(),
+							   state     = 'done'
+						   WHERE id = ${timer.id}`;
 		return {success: true};
 	},
 	pauseTimer: async (userId: string):
-		Promise<{success: true, timeElapsed: number} | {success: false, errorText: string}> => {
+		Promise<{ success: true, timeElapsed: number } | { success: false, errorText: string }> => {
 
 		await database.updatePendingTimers(userId);
 
@@ -57,29 +63,33 @@ export default {
 		}
 
 		const result = await database.sql`
-					UPDATE timer_interval
-					SET state = 'paused', time_elapsed = extract(epoch from ((now() - timer_start)) * 1000), paused_at = now()
-					WHERE id = ${currentTimer.id}
-					RETURNING time_elapsed;`;
+			UPDATE timer_interval
+			SET state        = 'paused',
+				time_elapsed = extract(epoch from ((now() - timer_start)) * 1000),
+				paused_at    = now()
+			WHERE id = ${currentTimer.id}
+			RETURNING time_elapsed;`;
 
 		const timeElapsed = result[0].time_elapsed;
 		return {success: true, timeElapsed: timeElapsed}
 	},
 	continueTimer: async (userId: string):
-		Promise<{success: true, newDurationPaused: number} | {success: false, errorText: string}> => {
+		Promise<{ success: true, newDurationPaused: number } | { success: false, errorText: string }> => {
 		await database.updatePendingTimers(userId);
 
 		const timer = await database.getCurrentTimerInterval(userId);
 
 		if (!timer || timer.state !== 'paused') {
-			return {success: false, errorText: "No paused timer found" };
+			return {success: false, errorText: "No paused timer found"};
 		}
 
 		const result = await database.sql`
 			UPDATE timer_interval
-			SET state = 'running',
-			    duration_paused = extract(epoch from ((now() - timer_start) - make_interval(secs => coalesce(time_elapsed, 0) / 1000.0))
-			                                             + make_interval(secs => coalesce(duration_paused, 0) / 1000.0)) * 1000.0, continued_at = now()
+			SET state           = 'running',
+				duration_paused = extract(epoch from ((now() - timer_start) -
+													  make_interval(secs => coalesce(time_elapsed, 0) / 1000.0))
+					+ make_interval(secs => coalesce(duration_paused, 0) / 1000.0)) * 1000.0,
+				continued_at    = now()
 			WHERE id = ${timer.id}
 			RETURNING duration_paused;`;
 

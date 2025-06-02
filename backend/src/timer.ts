@@ -63,19 +63,10 @@ export default {
 		}
 
 		const result = await database.sql`
-<<<<<<< HEAD
-			UPDATE timer_interval
-			SET state        = 'paused',
-				time_elapsed = extract(epoch from ((now() - timer_start)) * 1000),
-				paused_at    = now()
-			WHERE id = ${currentTimer.id}
-			RETURNING time_elapsed;`;
-=======
 					UPDATE timer_interval
 					SET state = 'paused', time_elapsed = extract(epoch from ((now() - timer_start)) * 1000)
 					WHERE id = ${currentTimer.id}
 					RETURNING time_elapsed;`;
->>>>>>> ec87ab8 (Refactor timer logic by removing unused variables and console logs, and streamline database interactions for timer state updates.)
 
 		const timeElapsed = result[0].time_elapsed;
 		return {success: true, timeElapsed: timeElapsed}

@@ -83,17 +83,9 @@ export default {
 
 		const result = await database.sql`
 			UPDATE timer_interval
-<<<<<<< HEAD
-			SET state           = 'running',
-				duration_paused = extract(epoch from ((now() - timer_start) -
-													  make_interval(secs => coalesce(time_elapsed, 0) / 1000.0))
-					+ make_interval(secs => coalesce(duration_paused, 0) / 1000.0)) * 1000.0,
-				continued_at    = now()
-=======
 			SET state = 'running',
 			    duration_paused = extract(epoch from ((now() - timer_start) - make_interval(secs => coalesce(time_elapsed, 0) / 1000.0))
 			                                             + make_interval(secs => coalesce(duration_paused, 0) / 1000.0)) * 1000.0
->>>>>>> ec87ab8 (Refactor timer logic by removing unused variables and console logs, and streamline database interactions for timer state updates.)
 			WHERE id = ${timer.id}
 			RETURNING duration_paused;`;
 

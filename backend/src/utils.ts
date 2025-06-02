@@ -1,3 +1,5 @@
+import {OpenIdConfig} from "./types";
+
 function datetimeToLocal(fromDate: Date): Date {
     return new Date(
         fromDate.getUTCFullYear(),
@@ -46,6 +48,11 @@ function b64decode(str: string): string {
 	return buf.toString('utf-8');
 }
 
+async function getOpenIdConfig(url: string): Promise<OpenIdConfig> {
+	const response = await fetch(url);
+	return await response.json() as any;
+}
+
 export default {
     datetimeToLocal: datetimeToLocal,
     datetimeToUTC: datetimeToUTC,
@@ -54,4 +61,5 @@ export default {
 	formatDuration: formatDuration,
 	b64encode: b64encode,
 	b64decode: b64decode,
+	getOpenIdConfig: getOpenIdConfig,
 };

@@ -1,3 +1,4 @@
+import {User} from "./types";
 
 export {}
 
@@ -5,10 +6,7 @@ declare global {
 	namespace Express {
 
 		export interface Request {
-			user?: {
-				id: string;
-				name: string;
-			}
+			user?: User
 		}
 	}
 }

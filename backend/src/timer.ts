@@ -20,7 +20,16 @@ export default {
 			timerIntervalsYoungerThanOneHour.length > 0 ?
 				timerIntervalsYoungerThanOneHour[0].work_session_id : await database.createNewWorkSession(userId);
 
-		const timerId = await database.createNewTimer(userId, duration, workSessionId);
+		let timerType = 'work';
+		const lastTimers = await database.getTimerIntervals(userId);
+		if (lastTimers.length > 0) {
+			const lastTimer = lastTimers[0];
+			if (lastTimer.type === 'work') {
+				timerType = 'break';
+			}
+		}
+
+		const timerId = await database.createNewTimer(userId, duration, workSessionId, timerType);
 
 		return {success: true, timerId: timerId};
 	},
@@ -49,7 +58,7 @@ export default {
 
 		const result = await database.sql`
 					UPDATE timer_interval
-					SET state = 'paused', time_elapsed = extract(epoch from ((now() - timer_start)) * 1000)
+					SET state = 'paused', time_elapsed = extract(epoch from ((now() - timer_start)) * 1000), paused_at = now()
 					WHERE id = ${currentTimer.id}
 					RETURNING time_elapsed;`;
 
@@ -70,7 +79,7 @@ export default {
 			UPDATE timer_interval
 			SET state = 'running',
 			    duration_paused = extract(epoch from ((now() - timer_start) - make_interval(secs => coalesce(time_elapsed, 0) / 1000.0))
-			                                             + make_interval(secs => coalesce(duration_paused, 0) / 1000.0)) * 1000.0
+			                                             + make_interval(secs => coalesce(duration_paused, 0) / 1000.0)) * 1000.0, continued_at = now()
 			WHERE id = ${timer.id}
 			RETURNING duration_paused;`;
 

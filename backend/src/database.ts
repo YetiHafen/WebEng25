@@ -57,11 +57,14 @@ async function initDb() {
             session_index     integer,
             notes             text,
 			state             timer_state,
-			time_elapsed      integer
+			time_elapsed      integer,
+			paused_at         timestamp,
+			continued_at      timestamp
         );
     `;
 	console.log("db init done");
 }
+
 
 
 
@@ -83,6 +86,8 @@ async function getCurrentTimerInterval(userId: string): Promise<ITimerInterval |
 			state: result[0].state,
 			time_elapsed: result[0].time_elapsed || 0,
 			duration_paused: result[0].duration_paused || 0,
+			paused_at: result[0].paused_at ? new Date(result[0].paused_at + 'Z').getTime() : 0,
+			continued_at: result[0].continued_at ? new Date(result[0].continued_at + 'Z').getTime() : 0,
 		};
 
 		return timer;
@@ -91,7 +96,7 @@ async function getCurrentTimerInterval(userId: string): Promise<ITimerInterval |
 }
 
 async function getTimerIntervals(userId: string): Promise<ITimerInterval[]> {
-	const result = await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id`;
+	const result = await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
 	const timers: ITimerInterval[] = [];
 	for (const row of result) {
 		const timer: ITimerInterval = {
@@ -153,13 +158,13 @@ async function createNewWorkSession(userId: string): Promise<string> {
 	return workSessionResult[0].id;
 }
 
-async function createNewTimer(userId: string, duration: number, workSessionId: string): Promise<string> {
+async function createNewTimer(userId: string, duration: number, workSessionId: string, timertype: string): Promise<string> {
 	const result = await sql`SELECT * FROM work_session WS WHERE WS.user_id = ${userId}`;
 	if (result.length === 0) {
 		throw new Error("No work session found");
 	}
 
-	const created = await sql`INSERT INTO timer_interval (work_session_id, type, timer_start, planned_duration, session_index, state) VALUES (${workSessionId}, 'work', now(), ${duration}, 0, 'running') RETURNING id`;
+	const created = await sql`INSERT INTO timer_interval (work_session_id, type, timer_start, planned_duration, session_index, state, continued_at) VALUES (${workSessionId}, ${timertype}, now(), ${duration}, 0, 'running', now()) RETURNING id`;
 	return created[0].id;
 }
 

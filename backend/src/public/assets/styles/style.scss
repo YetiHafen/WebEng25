@@ -94,11 +94,18 @@ body {
 	display: flex;
 	justify-content: space-around;
 	gap: 20px;
+	width: 100%;
+
+	form {
+		all: unset;
+		display: contents;
+	}
 
 	button {
 		height: 80px;
 		width: 100%;
 		background-color: #232323;
+		margin: 0;
 
 		svg {
 			width: 100%;
@@ -189,6 +196,8 @@ body {
 		font-size: larger;
 		padding: 0;
 	}
+
+	
 
 	
 
@@ -285,4 +294,34 @@ button {
 	}
 	
 	
+}
+
+
+.history-item-detail-popup-container {
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	justify-content: center;
+	align-items: center;
+	backdrop-filter: blur(5px);
+
+	.history-item-detail-popup {
+		width: 600px;
+		height: 400px;
+		background-color: #232323;
+		border-radius: 10px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		color: white;
+		font-size: large;
+		padding: 20px;
+		box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+		position: relative;
+		z-index: 1000;
+	}
 }

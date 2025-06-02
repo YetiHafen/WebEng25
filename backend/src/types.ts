@@ -25,6 +25,8 @@ export interface ITimerInterval {
 	state: 'paused' | 'running' | 'done';
 	time_elapsed: number;
 	duration_paused: number;
+	paused_at?: number;
+	continued_at?: number;
 }
 
 export type WorkSession = {

@@ -3,8 +3,10 @@
 		<a href="/">Timer</a>
 		<a class="selected">Rückblick</a>
 	</div>
-
-	<button onclick="clearHistory()">Verlauf löschen</button>
+	<form action="/history/clear" method="post">
+		<button type="submit">Verlauf löschen</button>
+	</form>
+	
 	<div class="history-container">
 	
 
@@ -45,14 +47,21 @@
 							<td>{{this.planned_duration_formatted}}</td>
 						</tr>
 					</table>
+					<button class="history-item-detail-button" onclick="openHistoryItemDetailPopup('{{this.timer_interval_id}}')">Details</button>
+				</div>
+				<div class="history-item-detail-popup-container" id="{{this.timer_interval_id}}">
+					<div class="history-item-detail-popup">
+						<h1>Details für {{this.type}}-Timer</h1>
+						<p>Gestartet am: <span data-timer-start-utc="{{this.timer_start}}"></span></p>
+						<p>Beendet am: <span data-timer-end-utc="{{this.timer_end}}"></span></p>
+						<p>Pausierte Zeit: {{this.duration_paused_formatted}}</p>
+						<p>Geplante Zeit: {{this.planned_duration_formatted}}</p>
+						<button onclick="closeHistoryItemDetailPopup()">fertig</button>
+					</div>
 				</div>
 			{{/each}}
 		</div>
 	</div>
-</div>
-
-<div class="popup-container">
-
 </div>
 
 <script>
@@ -90,6 +99,25 @@
 		}).catch(error => {
 			console.error('Error clearing history:', error);
 			alert('An error occurred while clearing history.');
+		});
+	}
+
+	function openHistoryItemDetailPopup(id) {
+		console.log('Opening detail popup for item ID:', id);
+		const item = document.getElementById(id);
+		console.log('Opening detail popup for item:', item);
+
+		document.querySelectorAll('.history-item-detail-popup-container').forEach(popup => {
+			popup.style.display = 'none';
+		});
+
+		//const popup = item.querySelector('.history-item-detail-popup-container');
+		item.style.display = 'flex';
+	}
+
+	function closeHistoryItemDetailPopup() {
+		document.querySelectorAll('.history-item-detail-popup-container').forEach(popup => {
+			popup.style.display = 'none';
 		});
 	}
 </script>

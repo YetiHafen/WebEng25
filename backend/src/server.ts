@@ -129,7 +129,7 @@ app.post('/timer/stop', async (req, res) => {
 	res.redirect('/');
 });
 
-app.post('/timer/pausecontinue', async (req, res) => {
+app.post('/timer/pausecontinuestart', async (req, res) => {
 	if (!req.user) {
 		res.status(401).send("Not Authenticated");
 		return;
@@ -145,9 +145,36 @@ app.post('/timer/pausecontinue', async (req, res) => {
 		else if (currentTimer.state === 'paused') {
 			await timer.continueTimer(req.user.id);
 		}
+	} else {
+		let duration: number;
+
+		try {
+			const minutes = parseInt(req.body.minutes);
+			const seconds = parseInt(req.body.seconds);
+			duration = (minutes * 60 + seconds) * 1000;
+		} catch {
+			res.status(400).send("Invalid duration provided");
+			return;
+		}
+
+		await timer.startTimer(req.user.id, duration);
 	}
 
+	console.log("Timer state changed or started");
+
 	res.redirect('/');
+});
+
+app.post('/history/clear', async (req, res) => {
+	if (!req.user) {
+		res.status(401).send("Not Authenticated");
+		return;
+	}
+
+	await database.sql`DELETE FROM timer_interval WHERE work_session_id IN (SELECT id FROM work_session WHERE user_id = ${req.user.id})`;
+	await database.sql`DELETE FROM work_session WHERE user_id = ${req.user.id}`;
+
+	res.redirect('/history');
 });
 
 // API Endpoints

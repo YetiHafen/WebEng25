@@ -34,6 +34,10 @@ let pauseDuration = 0;
 
 let timePaused = 0;
 let timeElapsed = 0;
+let continuedAt = 0;
+
+let calculatedTimeElapsed = 0;
+let calculatedTimePaused = 0;
 
 const timerCountdownText = document.getElementById("timer-countdown-text");
 const timerRing = document.getElementsByClassName("timer-ring")[0];
@@ -41,16 +45,12 @@ const timerRing = document.getElementsByClassName("timer-ring")[0];
 
 function renderTimer() {
 
-	const now = Date.now();
-    let displayTimeElapsed;
-    if (timerState === "running") {
-        displayTimeElapsed = parseInt(backend_time_elapsed) + (now - timerStart);
-    } else {
-        displayTimeElapsed = parseInt(backend_time_elapsed);
-    }
-    timeElapsed = displayTimeElapsed;
-    timeLeft = timerDuration - timeElapsed;
+	calculateTimings();
 
+	console.log("calculatedTimeElapsed: " + calculatedTimeElapsed, formatTime(calculatedTimeElapsed));
+	console.log("calculatedTimePaused:  " + calculatedTimePaused, formatTime(calculatedTimePaused));
+
+	timeLeft = timerDuration - calculatedTimeElapsed;
 	
 	//timeLeft = timeElapsed
 
@@ -63,7 +63,7 @@ function renderTimer() {
 	updateTimerText(timeLeft);
 	updateTimerRing(timeLeft, timerDuration);
 	if (timeLeft > 0 && !timerCanceled) {
-		if (timerState === "running") requestAnimationFrame(renderTimer);
+		requestAnimationFrame(renderTimer);
 	} else {
 		//timerCountdownText.innerHTML = "00:00";
 		resetTimer();
@@ -96,6 +96,9 @@ function updateTimerRing(time, duration) {
 
 	let color = "#0084FF";
 	if (timerState === "paused") {
+		color = "#ff3636";
+	}
+	if (timerType === "break") {
 		color = "#FF9800";
 	}
 
@@ -113,24 +116,66 @@ console.log("backend_active: " + backend_active);
 
 if (backend_active === "true") {
 	timerState = backend_state;
+	timerType = backend_timer_type;
     timerDuration = parseInt(backend_planned_duration);
     timerStart = parseInt(backend_timer_start);
 	timePaused = parseInt(backend_duration_paused);
     timeElapsed = parseInt(backend_time_elapsed);
+	pausedAt = parseInt(backend_paused_at);
+	continuedAt = parseInt(backend_continued_at);
+
+
+
+	 // Adjust timeElapsed to account for any paused time
 
 	timeLeft = timerDuration - timeElapsed - timePaused;
 
-	console.log("timerState: " + timerState);
+	console.log("timerState:    " + timerState);
 	console.log("timerDuration: " + timerDuration);
-	console.log("timerStart: " + timerStart);
-	console.log("timePaused: " + timePaused);
-	console.log("timeElapsed: " + timeElapsed);
-	console.log("timeLeft: " + timeLeft);
+	console.log("timerStart:    " + timerStart);
+	console.log("timePaused:    " + timePaused);
+	console.log("timeElapsed:   " + timeElapsed);
+	console.log("timeLeft:      " + timeLeft);
+	console.log("paused_at:	    " + pausedAt);
+	console.log("timerType:     " + timerType);
 
-    updateTimerText(timeLeft);
-    updateTimerRing(timeLeft, timerDuration);
+
+
+	calculateTimings();
+
+	console.log("calculatedTimeElapsed: " + calculatedTimeElapsed, formatTime(calculatedTimeElapsed));
+	console.log("calculatedTimePaused:  " + calculatedTimePaused, formatTime(calculatedTimePaused));
+
+    //updateTimerText(timeLeft);
+    //updateTimerRing(timeLeft, timerDuration);
 
 	if (timerState === "running") {
-		requestAnimationFrame(renderTimer);
+		
 	}
+
+	requestAnimationFrame(renderTimer);
+}
+
+function calculateTimings() {
+	const now = Date.now();
+
+	if (timerState === "running") {
+		calculatedTimePaused = timePaused;
+		calculatedTimeElapsed = timeElapsed + (now - continuedAt);
+	}
+	else if (timerState === "paused") {
+		calculatedTimePaused = timePaused + (now - pausedAt);
+		calculatedTimeElapsed = timeElapsed;
+	}
+
+	document.getElementById("tinfo-paused").innerHTML = "paused: " + formatTime(calculatedTimePaused);
+	document.getElementById("tinfo-elapsed").innerHTML = "elapsed: " + formatTime(calculatedTimeElapsed);
+}
+
+
+function formatTime(milliseconds) {
+	const totalSeconds = Math.floor(milliseconds / 1000);
+	const minutes = Math.floor(totalSeconds / 60);
+	const seconds = totalSeconds % 60;
+	return `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
 }

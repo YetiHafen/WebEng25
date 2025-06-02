@@ -169,6 +169,32 @@ app.post('/timer/pausecontinuestart', async (req, res) => {
 	res.redirect('/');
 });
 
+app.post('/timer/notes', async (req, res) => {
+	if (!req.user) {
+		res.status(401).send("Not Authenticated");
+		return;
+	}
+
+	console.log("Updating notes for user", req.user.id);
+	await database.updatePendingTimers(req.user.id);
+
+	const currentTimer = await database.getCurrentTimerInterval(req.user.id);
+
+	if (!currentTimer) {
+		res.status(400).send("No running timer found");
+		return;
+	}
+
+	if (!req.body.notes) {
+		res.status(400).send("No notes provided");
+		return;
+	}
+
+	await database.sql`UPDATE timer_interval SET notes = ${req.body.notes} WHERE id = ${currentTimer.id}`;
+
+	res.redirect('/');
+});
+
 app.post('/history/clear', async (req, res) => {
 	if (!req.user) {
 		res.status(401).send("Not Authenticated");

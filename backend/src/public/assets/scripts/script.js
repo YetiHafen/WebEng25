@@ -4,15 +4,31 @@ let timerState = "done";
 let timerCanceled = false;
 const settingsPopup = document.getElementsByClassName("settings-popup-container")[0];
 
-document.getElementById("settings").addEventListener("click", function () {
-	settingsPopup.classList.toggle("active");
-});
 
-settingsPopup.addEventListener("click", function (event) {
-	if (event.target === this) {
-		this.classList.remove("active");
-	}
-});
+
+if (document.getElementById("settings") !== null) {
+	document.getElementById("settings").addEventListener("click", function () {
+		settingsPopup.classList.toggle("active");
+	});
+
+	settingsPopup.addEventListener("click", function (event) {
+		if (event.target === this) {
+			this.classList.remove("active");
+		}
+	});
+}
+
+if (document.getElementById("notes") !== null) {
+	document.getElementById("notes").addEventListener("click", function () {
+		const notesPopup = document.getElementsByClassName("notes-popup-container")[0];
+		notesPopup.classList.toggle("active");
+	});
+	document.getElementsByClassName("notes-popup-container")[0].addEventListener("click", function (event) {
+		if (event.target === this) {
+			this.classList.remove("active");
+		}
+	});
+}
 
 document.getElementById("settings-save").addEventListener("click", function () {
 	saveSettings();

@@ -51,11 +51,44 @@
 				</div>
 				<div class="history-item-detail-popup-container" id="{{this.timer_interval_id}}">
 					<div class="history-item-detail-popup">
-						<h1>Details für {{this.type}}-Timer</h1>
-						<p>Gestartet am: <span data-timer-start-utc="{{this.timer_start}}"></span></p>
-						<p>Beendet am: <span data-timer-end-utc="{{this.timer_end}}"></span></p>
-						<p>Pausierte Zeit: {{this.duration_paused_formatted}}</p>
-						<p>Geplante Zeit: {{this.planned_duration_formatted}}</p>
+						<table>
+							<tr>
+								<td>Id</td>
+								<td>{{this.timer_interval_id}}</td>
+							</tr>
+							<tr>
+								<td>User</td>
+								<td>{{this.user_id}}</td>
+							</tr>
+							<tr>
+								<td>Worksession</td>
+								<td>{{this.work_session_id}}</td>
+							</tr>
+							<tr>
+								<td>Type</td>
+								<td>{{this.type}}</td>
+							</tr>
+							<tr>
+								<td>Gestartet am</td>
+								<td data-timer-start-utc="{{this.timer_start}}"></td>
+							</tr>
+							<tr>
+								<td>Beendet am</td>
+								<td data-timer-end-utc="{{this.timer_end}}"></td>
+							</tr>
+							<tr>
+								<td>Pausierte Zeit</td>
+								<td>{{this.duration_paused_formatted}}</td>
+							</tr>
+							<tr>
+								<td>Geplante Zeit</td>
+								<td>{{this.planned_duration_formatted}}</td>
+							</tr>
+							<tr>
+								<td>Notizen</td>
+								<td>{{this.notes}}</td>
+							</tr>
+						</table>
 						<button onclick="closeHistoryItemDetailPopup()">fertig</button>
 					</div>
 				</div>

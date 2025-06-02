@@ -80,8 +80,12 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-direction: column;
   color: white;
   font-size: xx-large;
+}
+.timer-container .timer-ring .timer-center h1, .timer-container .timer-ring .timer-center p {
+  margin: 0;
 }
 
 .timer-controls {
@@ -110,7 +114,7 @@ body {
 }
 
 .popup-container {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
@@ -135,6 +139,46 @@ body {
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
   position: relative;
   z-index: 1000;
+}
+.popup-container .notes-popup {
+  width: 400px;
+  height: 500px;
+  background-color: #232323;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: large;
+  padding: 20px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 1000;
+}
+.popup-container .notes-popup form {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.popup-container .notes-popup form textarea {
+  width: 100%;
+  height: 100%;
+  background-color: #353535;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  font-size: large;
+  padding: 10px;
+  resize: none;
+  outline: none;
+}
+.popup-container .notes-popup form button {
+  margin-top: 20px;
+  width: 100%;
 }
 
 .timer-detail-popup {

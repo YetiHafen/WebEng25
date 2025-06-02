@@ -59,7 +59,7 @@ export default {
 
 		const tokenResponse = await response.json() as TokenResponse;
 
-		res.setHeader("Set-Cookie", `token=${tokenResponse.access_token}; HttpOnly; Path=/; MaxAge=${tokenResponse.expires_in}`);
+		res.setHeader("Set-Cookie", `token=${tokenResponse.access_token}; HttpOnly; Path=/; Max-Age=${tokenResponse.expires_in};`);
 		res.redirect("/");
 	},
 }

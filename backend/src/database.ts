@@ -57,17 +57,11 @@ async function initDb() {
             session_index     integer,
             notes             text,
 			state             timer_state,
-			time_elapsed      integer,
-			paused_at         timestamp,
-			continued_at      timestamp
+			time_elapsed      integer
         );
     `;
 	console.log("db init done");
 }
-
-
-
-
 
 async function getCurrentTimerInterval(userId: string): Promise<ITimerInterval | null> {
 
@@ -85,9 +79,7 @@ async function getCurrentTimerInterval(userId: string): Promise<ITimerInterval |
 			notes: result[0].notes || "",
 			state: result[0].state,
 			time_elapsed: result[0].time_elapsed || 0,
-			duration_paused: result[0].duration_paused || 0,
-			paused_at: result[0].paused_at ? new Date(result[0].paused_at + 'Z').getTime() : 0,
-			continued_at: result[0].continued_at ? new Date(result[0].continued_at + 'Z').getTime() : 0,
+			duration_paused: result[0].duration_paused || 0
 		};
 
 		return timer;
@@ -164,7 +156,7 @@ async function createNewTimer(userId: string, duration: number, workSessionId: s
 		throw new Error("No work session found");
 	}
 
-	const created = await sql`INSERT INTO timer_interval (work_session_id, type, timer_start, planned_duration, session_index, state, continued_at) VALUES (${workSessionId}, ${timertype}, now(), ${duration}, 0, 'running', now()) RETURNING id`;
+	const created = await sql`INSERT INTO timer_interval (work_session_id, type, timer_start, planned_duration, session_index, state) VALUES (${workSessionId}, ${timertype}, now(), ${duration}, 0, 'running') RETURNING id`;
 	return created[0].id;
 }
 

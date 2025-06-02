@@ -42,17 +42,10 @@ let calculatedTimePaused = 0;
 const timerCountdownText = document.getElementById("timer-countdown-text");
 const timerRing = document.getElementsByClassName("timer-ring")[0];
 
-
 function renderTimer() {
 
 	calculateTimings();
-
-	console.log("calculatedTimeElapsed: " + calculatedTimeElapsed, formatTime(calculatedTimeElapsed));
-	console.log("calculatedTimePaused:  " + calculatedTimePaused, formatTime(calculatedTimePaused));
-
 	timeLeft = timerDuration - calculatedTimeElapsed;
-	
-	//timeLeft = timeElapsed
 
 	const totalSeconds = Math.floor(timeLeft / 1000);
 	const minutes = Math.floor(totalSeconds / 60);
@@ -65,11 +58,9 @@ function renderTimer() {
 	if (timeLeft > 0 && !timerCanceled) {
 		requestAnimationFrame(renderTimer);
 	} else {
-		//timerCountdownText.innerHTML = "00:00";
 		resetTimer();
 		timerState = "done";
 	}
-
 }
 
 function resetTimer() {
@@ -95,11 +86,11 @@ function updateTimerRing(time, duration) {
 	const percentageElapsed = map(time, 0, duration, 0, 360);
 
 	let color = "#0084FF";
-	if (timerState === "paused") {
-		color = "#ff3636";
-	}
 	if (timerType === "break") {
 		color = "#FF9800";
+	}
+	if (timerState === "paused") {
+		color = "#ff3636";
 	}
 
 	const deg = percentageElapsed;
@@ -121,12 +112,6 @@ if (backend_active === "true") {
     timerStart = parseInt(backend_timer_start);
 	timePaused = parseInt(backend_duration_paused);
     timeElapsed = parseInt(backend_time_elapsed);
-	pausedAt = parseInt(backend_paused_at);
-	continuedAt = parseInt(backend_continued_at);
-
-
-
-	 // Adjust timeElapsed to account for any paused time
 
 	timeLeft = timerDuration - timeElapsed - timePaused;
 
@@ -136,40 +121,31 @@ if (backend_active === "true") {
 	console.log("timePaused:    " + timePaused);
 	console.log("timeElapsed:   " + timeElapsed);
 	console.log("timeLeft:      " + timeLeft);
-	console.log("paused_at:	    " + pausedAt);
 	console.log("timerType:     " + timerType);
 
 
 
 	calculateTimings();
 
-	console.log("calculatedTimeElapsed: " + calculatedTimeElapsed, formatTime(calculatedTimeElapsed));
-	console.log("calculatedTimePaused:  " + calculatedTimePaused, formatTime(calculatedTimePaused));
-
-    //updateTimerText(timeLeft);
-    //updateTimerRing(timeLeft, timerDuration);
-
 	if (timerState === "running") {
-		
+		requestAnimationFrame(renderTimer);
+	} else if (timerState === "paused") {
+		timeLeft = timerDuration - calculatedTimeElapsed;
+    	updateTimerText(timeLeft);
+    	updateTimerRing(timeLeft, timerDuration);
 	}
 
-	requestAnimationFrame(renderTimer);
 }
 
 function calculateTimings() {
 	const now = Date.now();
 
 	if (timerState === "running") {
-		calculatedTimePaused = timePaused;
-		calculatedTimeElapsed = timeElapsed + (now - continuedAt);
+		calculatedTimeElapsed = (now - timerStart - timePaused);
 	}
 	else if (timerState === "paused") {
-		calculatedTimePaused = timePaused + (now - pausedAt);
-		calculatedTimeElapsed = timeElapsed;
+		calculatedTimeElapsed = timeElapsed - timePaused;
 	}
-
-	document.getElementById("tinfo-paused").innerHTML = "paused: " + formatTime(calculatedTimePaused);
-	document.getElementById("tinfo-elapsed").innerHTML = "elapsed: " + formatTime(calculatedTimeElapsed);
 }
 
 

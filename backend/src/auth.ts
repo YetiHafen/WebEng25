@@ -1,7 +1,7 @@
 import express from "express";
 import {TokenResponse} from "./types";
 import utils from "./utils";
-import jtw from "./jtw";
+import jtw from "./jwt";
 import database from "./database";
 import {env, oidcConfigService} from "./services";
 

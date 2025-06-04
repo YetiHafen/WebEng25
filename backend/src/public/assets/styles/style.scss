@@ -19,53 +19,75 @@ body {
 	display: flex;
 	flex-direction: column;
 	min-height: 100vh;
+	height: 100%;
 }
 
 footer {
 	width: 100%;
+	height: 30px;
 	display: flex;
 	justify-content: center;
 	align-items: center;
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	backdrop-filter: blur(5px);
+	background-color: rgba(0, 0, 0, 0.5);
+}
+
+.content-container-global {
+	width: 100%;
+	height: 100vh;
 }
 
 .content-main {
-	margin: auto;
+	width: 100%;
+	height: 75%;
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
+	justify-content: flex-start;
 	align-items: center;
 }
 
-.header {
+.header-container {
+	height: 25%;
+	width: 100%;
 	display: flex;
+	align-items: flex-end;
 	justify-content: center;
-	align-items: center;
-	height: 100px;
-	background-color: #232323;
-	font-size: xx-large;
-	border: 10px solid #232323;
-	border-radius: 20px;
-	background-color: #000000;
-	padding: 5px;
-	box-sizing: border-box;
-	width: 400px;
 
-	a {
-		text-decoration: none;
-		color: white;
+	.header {
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		width: 100%;
-		height: 100%;
+		height: 100px;
+		background-color: #232323;
+		font-size: xx-large;
+		border: 10px solid #232323;
+		border-radius: 20px;
 		background-color: #000000;
-		border-radius: 5px;
+		padding: 5px;
+		box-sizing: border-box;
+		width: 400px;
 
-		&.selected {
-			background-color: #0084FF;
+		a {
+			text-decoration: none;
+			color: white;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			width: 100%;
+			height: 100%;
+			background-color: #000000;
+			border-radius: 5px;
+
+			&.selected {
+				background-color: #0084FF;
+			}
 		}
 	}
 }
+
 
 .timer-container {
 	width: 400px;
@@ -106,7 +128,7 @@ footer {
 	display: flex;
 	justify-content: space-around;
 	gap: 20px;
-	width: 100%;
+	width: 400px;
 
 	form {
 		all: unset;
@@ -308,18 +330,22 @@ button {
 
 .history-container {
 	display: flex;
-	max-width: 1000px;
-	width: 500px;
+	width: 100%;
+	height: 100%;
+	overflow: scroll;
+	flex-direction: column;
+	align-items: center;
+	padding: 10px;
 
 	.history-list {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
 		align-items: center;
-		width: 100%;
-		height: 100%;
+		width: 90%;
 		gap: 20px;
 		padding-top: 20px;
+		padding-bottom: 20px;
+		
 
 		.history-item {
 			background-color: #232323;
@@ -327,6 +353,7 @@ button {
 			height: fit-content;
 			border-radius: 10px;
 			padding: 10px;
+			margin: 10px;
 	
 			&.item-work {
 				border-left: 10px solid #0084FF;

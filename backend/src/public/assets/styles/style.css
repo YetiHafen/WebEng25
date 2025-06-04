@@ -20,6 +20,13 @@ body {
   min-height: 100vh;
 }
 
+footer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 .content-main {
   margin: auto;
   display: flex;
@@ -303,7 +310,7 @@ button:hover {
 
 .history-item-detail-popup-container {
   display: none;
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;

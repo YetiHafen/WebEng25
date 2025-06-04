@@ -10,6 +10,7 @@ import bodyParser from 'body-parser';
 import api from './api';
 import timer from "./timer";
 import cookieParser from "cookie-parser";
+import handlebarshelpers from './handlebarshelpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -20,16 +21,7 @@ await database.initDb();
 const app = express();
 
 const hbs = expressHandlebars.create({
-	helpers: {
-		// equals
-		equals: function (a: any, b: any, options: HelperOptions) {
-			if (a === b) {
-				return options.fn(this);
-			} else {
-				return options.inverse(this);
-			}
-		},
-	},
+	helpers: handlebarshelpers,
 });
 
 app.engine('handlebars', hbs.engine);
@@ -76,7 +68,7 @@ app.get('/history', async (req, res) => {
 
 	await database.updatePendingTimers(req.user.id);
 
-	const result = await database.sql`SELECT TI.id AS timer_interval_id, TI.duration_paused, TI.timer_start, TI.timer_end, TI.planned_duration, TI.session_index, TI.notes, TI.state, TI.type, WS.id as work_session_id, WS.user_id FROM work_session WS, timer_interval TI, "user" US WHERE US.id = WS.user_id AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
+	const result = await database.sql`SELECT TI.id AS timer_interval_id, TI.duration_paused, TI.timer_start, TI.timer_end, TI.planned_duration, TI.session_index, TI.notes, TI.state, TI.type, WS.id as work_session_id, WS.user_id FROM work_session WS, timer_interval TI, "user" US WHERE US.id = ${req.user.id} AND US.id = WS.user_id AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
 
 	for (const row of result) {
 		const durationPaused = row.duration_paused || 0;

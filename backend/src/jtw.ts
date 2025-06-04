@@ -9,8 +9,16 @@ export default {
 
 	decodeToken: async (token: string): Promise<User & IdToken | null>  => {
 		const [encodedHeader, encodedPayload, signature] = token.split('.');
-		const header = JSON.parse(utils.b64decode(encodedHeader));
-		const payload = JSON.parse(utils.b64decode(encodedPayload));
+
+		let header: any;
+		let payload: any;
+
+		try {
+			header = JSON.parse(Buffer.from(encodedHeader, "base64url").toString());
+			payload = JSON.parse(Buffer.from(encodedPayload, "base64url").toString());
+		} catch {
+			return null;
+		}
 
 		if(header.alg !== 'RS256') return null;
 		if(header.typ !== 'JWT') return null;

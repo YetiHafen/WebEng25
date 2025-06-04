@@ -9,7 +9,6 @@ export default {
 		}
 	},
 	shouldShowAddNotes: function(options: HelperOptions) {
-		console.log(options.data)
 		if (options.data.root.timer && options.data.root.timer.state === 'running' && options.data.root.timer.type === 'break') {
 			return options.fn(this);
 		} else {

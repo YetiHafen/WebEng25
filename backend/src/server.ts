@@ -155,9 +155,6 @@ app.post('/timer/pausecontinuestart', async (req, res) => {
 
 		await timer.startTimer(req.user.id, duration);
 	}
-
-	console.log("Timer state changed or started");
-
 	res.redirect('/');
 });
 
@@ -166,8 +163,6 @@ app.post('/timer/notes', async (req, res) => {
 		res.status(401).send("Not Authenticated");
 		return;
 	}
-
-	console.log("Updating notes for user", req.user.id);
 	await database.updatePendingTimers(req.user.id);
 
 	const currentTimer = await database.getCurrentTimerInterval(req.user.id);

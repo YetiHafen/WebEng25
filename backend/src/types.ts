@@ -51,16 +51,6 @@ export type IdToken = {
 	email: string;
 }
 
-export type OldTimerInterval = {
-	id: string;
-	workSession: WorkSession;
-	type: 'work' | 'break';
-	start: number;
-	end: number;
-	plannedDuration: number;
-	phaseIndex: number;
-}
-
 export interface ITimerInterval {
 	id: string;
 	work_session_id: string;

@@ -20,6 +20,8 @@ body {
 	flex-direction: column;
 	min-height: 100vh;
 	height: 100%;
+	
+	
 }
 
 footer {
@@ -38,6 +40,7 @@ footer {
 .content-container-global {
 	width: 100%;
 	height: 100vh;
+	overflow-y: scroll;
 }
 
 .content-main {
@@ -50,7 +53,7 @@ footer {
 }
 
 .header-container {
-	height: 25%;
+	height: 25vh;
 	width: 100%;
 	display: flex;
 	align-items: flex-end;
@@ -344,33 +347,48 @@ button {
 		width: 80%;
 		gap: 20px;
 		padding: 20px;
-		overflow-y: scroll;
 		box-sizing: border-box;
 		scrollbar-width: none;
-		
 
-		.history-item {
-			background-color: #232323;
-			width: 80%;
+		.history-session {
+			background-color: #353535;
+			width: 100%;
 			height: fit-content;
 			border-radius: 10px;
 			padding: 10px;
 			margin: 10px;
-	
-			&.item-work {
-				border-left: 10px solid #0084FF;
-				
-			}
-	
-			&.item-break {
-				border-left: 10px solid #ffa724;
-			}
+			display: flex;
+			flex-direction: column;
+			align-items: center;
 
-			table {
-				tr :last-child {
-					color: #d1d1d1;
+			.history-item {
+				background-color: #232323;
+				width: 100%;
+				height: fit-content;
+				border-radius: 10px;
+				padding: 10px;
+				margin: 10px;
+				display: flex;
+				flex-direction: row;
+				justify-content: space-between;
+				align-items: center;
+				box-sizing: border-box;
+		
+				&.item-work {
+					border-left: 10px solid #0084FF;
+					
 				}
-			}		
+		
+				&.item-break {
+					border-left: 10px solid #ffa724;
+				}
+
+				table {
+					tr :last-child {
+						color: #d1d1d1;
+					}
+				}		
+			}
 		}
 	}
 }

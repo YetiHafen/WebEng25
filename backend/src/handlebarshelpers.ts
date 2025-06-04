@@ -14,5 +14,5 @@ export default {
 		} else {
 			return options.inverse(this);
 		}
-	}
+	},
 };

@@ -12,108 +12,88 @@
 
 		<div class="history-list">
 			{{#each history}}
-				<div class="history-item {{#equals this.type "work"}}item-work{{else}}item-break{{/equals}}" onclick="() => { console.log('clicked') }">
-					<table>
-						<tr>
-							<td>Id</td>
-							<td>{{this.timer_interval_id}}</td>
-						</tr>
-						<tr>
-							<td>User</td>
-							<td>{{this.user_id}}</td>
-						</tr>
-						<tr>
-							<td>Worksession</td>
-							<td>{{this.work_session_id}}</td>
-						</tr>
-						<tr>
-							<td>Type</td>
-							<td>{{this.type}}</td>
-						</tr>
-						<tr>
-							<td>Gestartet am</td>
-							<td data-timer-start-utc="{{this.timer_start}}"></td>
-						</tr>
-						<tr>
-							<td>Beented am</td>
-							<td data-timer-end-utc="{{this.timer_end}}"></td>
-						</tr>
-						<tr>
-							<td>Pausierte Zeit</td>
-							<td>{{this.duration_paused_formatted}}</td>
-						</tr>
-						<tr>
-							<td>Geplante Zeit</td>
-							<td>{{this.planned_duration_formatted}}</td>
-						</tr>
-					</table>
-					<button class="history-item-detail-button" onclick="openHistoryItemDetailPopup('{{this.timer_interval_id}}')">Details</button>
+				<div class="history-session">
+					{{#each timer_intervals}}
+						{{#if @last}}
+							<h2>Sitzung vom <span data-timer-start-utc="{{timer_start}}"></span></h2>
+						{{/if}}
+					{{/each}}
+					
+					<p>{{@key}}</p>
+					{{#each timer_intervals}}
+						<div class="history-item {{#equals type "work"}}item-work{{else}}item-break{{/equals}}" onclick="() => { console.log('clicked') }">
+							<table>
+								<tr>
+									<td>Id</td>
+									<td>{{id}}</td>
+								</tr>
+								<tr>
+									<td>Gestartet am</td>
+									<td data-timer-start-utc="{{timer_start}}"></td>
+								</tr>
+								<tr>
+									<td>Beented am</td>
+									<td data-timer-end-utc="{{timer_end}}"></td>
+								</tr>
+							</table>
+							<button class="history-item-detail-button" onclick="openHistoryItemDetailPopup('{{id}}')">Details</button>
+						</div>
+						<div class="history-item-detail-popup-container" id="{{id}}">
+							<div class="history-item-detail-popup">
+								<table>
+									<tr>
+										<td>Id</td>
+										<td>{{id}}</td>
+									</tr>
+									<tr>
+										<td>Type</td>
+										<td>{{type}}</td>
+									</tr>
+									<tr>
+										<td>Gestartet am</td>
+										<td data-timer-start-utc="{{timer_start}}"></td>
+									</tr>
+									<tr>
+										<td>Beendet am</td>
+										<td data-timer-end-utc="{{timer_end}}"></td>
+									</tr>
+									<tr>
+										<td>Pausierte Zeit</td>
+										<td>{{duration_paused_formatted}}</td>
+									</tr>
+									<tr>
+										<td>Geplante Zeit</td>
+										<td>{{planned_duration_formatted}}</td>
+									</tr>
+									<tr>
+										<td>Notizen</td>
+										<td>{{this.notes}}</td>
+									</tr>
+								</table>
+								<button onclick="closeHistoryItemDetailPopup()">fertig</button>
+							</div>
+						</div>
+					{{/each}}
 				</div>
-				<div class="history-item-detail-popup-container" id="{{this.timer_interval_id}}">
-					<div class="history-item-detail-popup">
-						<table>
-							<tr>
-								<td>Id</td>
-								<td>{{this.timer_interval_id}}</td>
-							</tr>
-							<tr>
-								<td>User</td>
-								<td>{{this.user_id}}</td>
-							</tr>
-							<tr>
-								<td>Worksession</td>
-								<td>{{this.work_session_id}}</td>
-							</tr>
-							<tr>
-								<td>Type</td>
-								<td>{{this.type}}</td>
-							</tr>
-							<tr>
-								<td>Gestartet am</td>
-								<td data-timer-start-utc="{{this.timer_start}}"></td>
-							</tr>
-							<tr>
-								<td>Beendet am</td>
-								<td data-timer-end-utc="{{this.timer_end}}"></td>
-							</tr>
-							<tr>
-								<td>Pausierte Zeit</td>
-								<td>{{this.duration_paused_formatted}}</td>
-							</tr>
-							<tr>
-								<td>Geplante Zeit</td>
-								<td>{{this.planned_duration_formatted}}</td>
-							</tr>
-							<tr>
-								<td>Notizen</td>
-								<td>{{this.notes}}</td>
-							</tr>
-						</table>
-						<button onclick="closeHistoryItemDetailPopup()">fertig</button>
-					</div>
-				</div>
+				
+				
+				
 			{{/each}}
 		</div>
 	</div>
 </div>
 
 <script>
-	document.querySelectorAll('.history-item').forEach(item => {
-		const timerStart = item.querySelector('td[data-timer-start-utc]');
-		if (timerStart) {
-			const utcDate = new Date(timerStart.getAttribute('data-timer-start-utc') + "Z");
-			timerStart.textContent = utcDate.toLocaleString();
-		}
+	document.querySelectorAll('[data-timer-start-utc]').forEach(item => {
+		const utcDate = new Date(item.getAttribute('data-timer-start-utc') + "Z");
+		item.textContent = utcDate.toLocaleString();
+	});
 
-		const timerEnd = item.querySelector('td[data-timer-end-utc]');
-		if (timerEnd) {
-			const timeAttribute = timerEnd.getAttribute('data-timer-end-utc');
-			if (!timeAttribute) {
-				timerEnd.textContent = 'Noch aktiv';
-				return; // Skip processing if no end time is set
-			}
-			const utcDate = new Date(timerEnd.getAttribute('data-timer-end-utc') + "Z");
-			timerEnd.textContent = utcDate.toLocaleString();
+	document.querySelectorAll('[data-timer-end-utc]').forEach(item => {
+		const utcDate = new Date(item.getAttribute('data-timer-end-utc') + "Z");
+		item.textContent = utcDate.toLocaleString();
+		if (item.textContent === 'Invalid Date') {
+			item.textContent = 'Noch aktiv';
 		}
 	});
 

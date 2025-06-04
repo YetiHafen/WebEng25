@@ -37,6 +37,7 @@ footer {
 .content-container-global {
   width: 100%;
   height: 100vh;
+  overflow-y: scroll;
 }
 
 .content-main {
@@ -49,7 +50,7 @@ footer {
 }
 
 .header-container {
-  height: 25%;
+  height: 25vh;
   width: 100%;
   display: flex;
   align-items: flex-end;
@@ -312,25 +313,40 @@ button:hover {
   width: 80%;
   gap: 20px;
   padding: 20px;
-  overflow-y: scroll;
   box-sizing: border-box;
   scrollbar-width: none;
 }
-.history-container .history-list .history-item {
-  background-color: #232323;
-  width: 80%;
+.history-container .history-list .history-session {
+  background-color: #353535;
+  width: 100%;
   height: fit-content;
   border-radius: 10px;
   padding: 10px;
   margin: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-.history-container .history-list .history-item.item-work {
+.history-container .history-list .history-session .history-item {
+  background-color: #232323;
+  width: 100%;
+  height: fit-content;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 10px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+}
+.history-container .history-list .history-session .history-item.item-work {
   border-left: 10px solid #0084FF;
 }
-.history-container .history-list .history-item.item-break {
+.history-container .history-list .history-session .history-item.item-break {
   border-left: 10px solid #ffa724;
 }
-.history-container .history-list .history-item table tr :last-child {
+.history-container .history-list .history-session .history-item table tr :last-child {
   color: #d1d1d1;
 }
 

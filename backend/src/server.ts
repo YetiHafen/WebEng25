@@ -77,6 +77,43 @@ app.get('/history', async (req, res) => {
 
 	await database.updatePendingTimers(req.user.id);
 
+	const workSessions = await database.sql`SELECT WS.id FROM work_session WS, timer_interval TI WHERE TI.work_session_id = WS.id AND WS.user_id = ${req.user.id} ORDER BY TI.timer_start DESC`;
+
+	if (workSessions.length === 0) {
+		res.render("history", {
+			username: req.user.name,
+			history: [],
+		});
+		return;
+	}
+
+	let sessionList: any = {};
+
+	for (const session of workSessions) {
+		const timerIntervals = await database.sql`SELECT * FROM timer_interval WHERE work_session_id = ${session.id} ORDER BY timer_start DESC`;
+		if (timerIntervals.length > 0) {
+			sessionList[session.id] = {
+				id: session.id,
+				timer_intervals: timerIntervals.map((ti: any) => ({
+					id: ti.id,
+					duration_paused: ti.duration_paused || 0,
+					timer_start: ti.timer_start,
+					timer_end: ti.timer_end,
+					planned_duration: ti.planned_duration,
+					session_index: ti.session_index,
+					notes: ti.notes || "",
+					state: ti.state,
+					type: ti.type,
+					duration_paused_formatted: utils.formatDuration(ti.duration_paused || 0),
+					planned_duration_formatted: utils.formatDuration(ti.planned_duration),
+				}))
+			};
+		}
+	}
+
+	console.log("Session List: ", sessionList);
+
+
 	const result = await database.sql`SELECT TI.id AS timer_interval_id, TI.duration_paused, TI.timer_start, TI.timer_end, TI.planned_duration, TI.session_index, TI.notes, TI.state, TI.type, WS.id as work_session_id, WS.user_id FROM work_session WS, timer_interval TI, "user" US WHERE US.id = ${req.user.id} AND US.id = WS.user_id AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
 
 	for (const row of result) {
@@ -88,7 +125,7 @@ app.get('/history', async (req, res) => {
 
 	res.render("history", {
 		username: req.user.name,
-		history: result,
+		history: sessionList,
 	});
 });
 

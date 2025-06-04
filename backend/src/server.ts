@@ -37,7 +37,16 @@ app.use(cookieParser());
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use(bodyParser.json())
 app.use(express.static(path.join(__dirname, 'public')))
+app.use((req, res, next) => {
+	(req as any).prev = new Date().getTime();
+	next();
+});
 app.use(auth.determineUser);
+app.use((req, res, next) => {
+	const duration = new Date().getTime() - (req as any).prev;
+	console.log("determineUser took: ", duration, "ms");
+	next();
+});
 
 app.get('/oauth/callback', auth.oauthCallback);
 

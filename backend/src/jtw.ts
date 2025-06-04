@@ -1,9 +1,7 @@
 import crypto from "node:crypto";
-import utils from "./utils";
-import {JwksResponse, User, IdToken} from "./types";
+import {User, IdToken} from "./types";
+import {jwksService} from "./services";
 
-if(!process.env.OPENID_CONFIG_URL) throw new Error("OPENID_CONFIG_URL not set");
-const OPENID_CONFIG_URL = process.env.OPENID_CONFIG_URL;
 
 export default {
 
@@ -48,11 +46,8 @@ export default {
 }
 
 async function getSigningKey(keyId: string): Promise<string | null> {
-	const config = await utils.getOpenIdConfig(OPENID_CONFIG_URL);
-	const jwks_uri: string = config.jwks_uri;
 
-	const response = await fetch(jwks_uri);
-	const keys = (await response.json() as JwksResponse).keys;
+	const keys = (await jwksService.getData()).keys;
 
 	for(const key of keys) {
 		if(key.alg === 'RS256' && key.use === 'sig' && key.kid === keyId) {

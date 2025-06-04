@@ -1,17 +1,14 @@
 import postgres from "postgres"
 import { ITimerInterval } from "./types";
-import utils from "./utils";
+import {env} from "./services";
 
-if(!process.env.DB_USER) throw new Error("DB_USER not set");
-if(!process.env.DB_PASSWORD) throw new Error("DB_PASSWORD not set");
-if(!process.env.DB_DATABASE) throw new Error("DB_DATABASE not set");
 
 const sql = postgres({
-	host: process.env.DB_HOST || "localhost",
-	port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432,
-	username: process.env.DB_USER,
-	password: process.env.DB_PASSWORD,
-	database: process.env.DB_DATABASE,
+	host: env.DB_HOST,
+	port: env.DB_PORT,
+	username: env.DB_USER,
+	password: env.DB_PASSWORD,
+	database: env.DB_DATABASE,
 });
 
 

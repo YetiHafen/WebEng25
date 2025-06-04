@@ -82,7 +82,7 @@ export type WorkSession = {
 	user: User;
 }
 
-export type OpenIdConfig = {
+export type OIDCConfig = {
 	issuer: string;
 	authorization_endpoint: string;
 	token_endpoint: string;

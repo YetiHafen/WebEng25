@@ -37,7 +37,7 @@ export default {
 
 		const redirectUri = `${req.protocol}://${req.host}/oauth/callback`;
 
-		res.redirect(`${auth_url}?response_type=code&client_id=pomodoro&redirect_uri=${encodeURIComponent(redirectUri)}&scope=email`);
+		res.redirect(`${auth_url}?response_type=code&client_id=${OAUTH_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=openid`);
 	},
 
 	oauthCallback: async (req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -59,7 +59,7 @@ export default {
 
 		const tokenResponse = await response.json() as TokenResponse;
 
-		res.setHeader("Set-Cookie", `token=${tokenResponse.access_token}; HttpOnly; Path=/; Max-Age=${tokenResponse.expires_in};`);
+		res.setHeader("Set-Cookie", `token=${tokenResponse.id_token}; HttpOnly; Path=/; Max-Age=${tokenResponse.expires_in};`);
 		res.redirect("/");
 	},
 }

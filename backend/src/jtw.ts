@@ -1,13 +1,13 @@
 import crypto from "node:crypto";
 import utils from "./utils";
-import {JwksResponse, Token, User} from "./types";
+import {JwksResponse, User, IdToken} from "./types";
 
 if(!process.env.OPENID_CONFIG_URL) throw new Error("OPENID_CONFIG_URL not set");
 const OPENID_CONFIG_URL = process.env.OPENID_CONFIG_URL;
 
 export default {
 
-	decodeToken: async (token: string): Promise<User & Token | null>  => {
+	decodeToken: async (token: string): Promise<User & IdToken | null>  => {
 		const [encodedHeader, encodedPayload, signature] = token.split('.');
 		const header = JSON.parse(utils.b64decode(encodedHeader));
 		const payload = JSON.parse(utils.b64decode(encodedPayload));
@@ -28,7 +28,7 @@ export default {
 		verify.update(`${encodedHeader}.${encodedPayload}`);
 
 		if(verify.verify(key, signatureBuffer)) {
-			let data = payload as User & Token;
+			let data = payload as User & IdToken;
 			data.id = payload.sub;
 			// verify token is not expired
 			if(new Date(data.exp * 1000).getTime() < new Date().getTime()) return null;

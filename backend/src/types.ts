@@ -8,7 +8,7 @@ export type User = {
 	email_verified: boolean;
 }
 
-export type Token = {
+export type AccessToken = {
 	exp: number;
 	iat: number;
 	auth_time: number;
@@ -16,7 +16,7 @@ export type Token = {
 	iss: string;
 	aud: string;
 	sub: string;
-	typ: string;
+	typ: 'Bearer';
 	azp: string;
 	sid: string;
 	acr: string;
@@ -28,6 +28,27 @@ export type Token = {
 		roles: string[]
 	};
 	scope: string;
+}
+
+export type IdToken = {
+	exp: number;
+	iat: number;
+	auth_time: number;
+	jti: string;
+	iss: string;
+	aud: string;
+	sub: string;
+	typ: 'ID';
+	azp: string;
+	sid: string;
+	at_hash: string;
+	acr: string;
+	email_verified: boolean;
+	name: string;
+	preferred_username: string;
+	given_name: string;
+	family_name: string;
+	email: string;
 }
 
 export type OldTimerInterval = {
@@ -131,6 +152,7 @@ export type TokenResponse = {
 	refresh_expires_in: number;
 	refresh_token: string;
 	token_type: string;
+	id_token: string;
 	session_state: string;
 	scope: string;
 }

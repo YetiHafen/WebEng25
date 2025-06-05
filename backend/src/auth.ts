@@ -55,14 +55,11 @@ export default {
 
 		const tokenData = await jtw.decodeToken(tokenResponse.id_token, true);
 		if(tokenData) {
-			console.log("test:", tokenData);
-			console.log("test:", tokenResponse);
 			await database.sql`
 						INSERT INTO "user" (id, access_token, refresh_token)
 						VALUES (${tokenData.id}, ${tokenResponse.access_token}, ${tokenResponse.refresh_token})
 						ON CONFLICT (id) DO
 						UPDATE SET access_token = ${tokenResponse.access_token}, refresh_token = ${tokenResponse.refresh_token};`;
-			await database.sql`INSERT INTO "user" DEFAULT VALUES;`;
 		}
 
 		res.setHeader("Set-Cookie", `token=${tokenResponse.id_token}; HttpOnly; Path=/; Max-Age=${tokenResponse.expires_in};`);

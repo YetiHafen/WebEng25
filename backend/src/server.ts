@@ -11,6 +11,7 @@ import api from './api';
 import timer from "./timer";
 import cookieParser from "cookie-parser";
 import handlebarshelpers from './handlebarshelpers';
+import {env} from "./services";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -37,16 +38,7 @@ app.use(cookieParser());
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use(bodyParser.json())
 app.use(express.static(path.join(__dirname, 'public')))
-app.use((req, res, next) => {
-	(req as any).prev = new Date().getTime();
-	next();
-});
 app.use(auth.determineUser);
-app.use((req, res, next) => {
-	const duration = new Date().getTime() - (req as any).prev;
-	console.log("determineUser took: ", duration, "ms");
-	next();
-});
 
 app.get('/oauth/callback', auth.oauthCallback);
 
@@ -110,8 +102,6 @@ app.get('/history', async (req, res) => {
 			};
 		}
 	}
-
-	console.log("Session List: ", sessionList);
 
 
 	const result = await database.sql`SELECT TI.id AS timer_interval_id, TI.duration_paused, TI.timer_start, TI.timer_end, TI.planned_duration, TI.session_index, TI.notes, TI.state, TI.type, WS.id as work_session_id, WS.user_id FROM work_session WS, timer_interval TI, "user" US WHERE US.id = ${req.user.id} AND US.id = WS.user_id AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
@@ -256,8 +246,7 @@ app.get('/api/history/list', api.listHistory);
 app.post('/api/history/clear', api.clearHistory)
 
 
-if(!process.env.PORT) throw new Error("PORT not set");
 
-app.listen(parseInt(process.env.PORT), () => {
-	console.log(`server is listening on port ${process.env.PORT}`)
+app.listen(env.PORT, () => {
+	console.log(`server is listening on port ${env.PORT}`)
 })

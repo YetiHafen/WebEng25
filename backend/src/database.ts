@@ -34,7 +34,16 @@ async function initDb() {
         END $$;
         `.execute();
 
-	await sql`CREATE TABLE IF NOT EXISTS "user" (id uuid primary key default gen_random_uuid());`.execute();
+	await sql`
+		CREATE TABLE IF NOT EXISTS "user"
+		(
+			id uuid primary key default gen_random_uuid(),
+			access_token text,
+			refresh_token text
+		);`.execute();
+
+	await sql`ALTER TABLE "user" ADD COLUMN IF NOT EXISTS access_token text`;
+	await sql`ALTER TABLE "user" ADD COLUMN IF NOT EXISTS refresh_token text`;
 
 	await sql`CREATE TABLE IF NOT EXISTS work_session (id uuid primary key default gen_random_uuid(), user_id uuid references "user");`.execute();
 

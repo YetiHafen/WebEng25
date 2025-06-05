@@ -5,7 +5,7 @@ import {jwksService} from "./services";
 
 export default {
 
-	decodeToken: async (token: string): Promise<User & IdToken | null>  => {
+	decodeToken: async (token: string, skipVerify = false): Promise<User & IdToken | null>  => {
 		const [encodedHeader, encodedPayload, signature] = token.split('.');
 
 		let header: any;
@@ -14,8 +14,13 @@ export default {
 		try {
 			header = JSON.parse(Buffer.from(encodedHeader, "base64url").toString());
 			payload = JSON.parse(Buffer.from(encodedPayload, "base64url").toString());
+			payload.id = payload.sub;
 		} catch {
 			return null;
+		}
+
+		if(skipVerify) {
+			return payload as User & IdToken;
 		}
 
 		if(header.alg !== 'RS256') return null;
@@ -34,11 +39,8 @@ export default {
 		verify.update(`${encodedHeader}.${encodedPayload}`);
 
 		if(verify.verify(key, signatureBuffer)) {
-			let data = payload as User & IdToken;
-			data.id = payload.sub;
-			// verify token is not expired
-			if(new Date(data.exp * 1000).getTime() < new Date().getTime()) return null;
-			return data;
+			if(new Date(payload.exp * 1000).getTime() < new Date().getTime()) return null;
+			return payload as User & IdToken;
 		}
 		return null;
 	}

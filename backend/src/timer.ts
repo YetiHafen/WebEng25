@@ -1,8 +1,9 @@
+import { time } from "node:console";
 import database from "./database";
 
 export default {
 
-	startTimer: async (userId: string, duration: number):
+	startTimer: async (userId: string, duration: number, pauseDuration: number = 5 * 60 * 1000):
 		Promise<{success: true, timerId: string} | {success: false, errorText: string}> => {
 		// change state of finished timer to done
 		await database.updatePendingTimers(userId);
@@ -23,12 +24,29 @@ export default {
 			timerIntervalsYoungerThanOneHour.length > 0 ?
 				timerIntervalsYoungerThanOneHour[0].work_session_id : await database.createNewWorkSession(userId);
 
+		
+		
 		let timerType = 'work';
 		const lastTimers = await database.getTimerIntervals(userId);
 		if (lastTimers.length > 0) {
 			const lastTimer = lastTimers[0];
 			if (lastTimer.type === 'work') {
 				timerType = 'break';
+			}
+		}
+
+		if (timerIntervalsYoungerThanOneHour.length == 0) {
+			timerType = 'work';
+		}
+
+		if (timerType === 'break') {
+			//duration = 5 * 60 * 1000;
+			duration = pauseDuration; // use the pause duration passed to the function
+
+			let timerInThisSession = await database.sql`SELECT count(*) FROM timer_interval TI WHERE TI.work_session_id = ${workSessionId} AND TI.type = 'work'`;
+			if (timerInThisSession[0].count % 4 === 0) {
+				//duration = 15 * 60 * 1000; // longer break after every 4th work session
+				duration = pauseDuration * 4; // use the pause duration passed to the function, multiplied by 3 for longer break
 			}
 		}
 

@@ -114,6 +114,8 @@ footer {
 }
 .timer-container .timer-ring .timer-center h1, .timer-container .timer-ring .timer-center p {
   margin: 0;
+  text-align: center;
+  width: 80%;
 }
 
 .timer-controls {

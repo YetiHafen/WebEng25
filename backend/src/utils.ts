@@ -47,7 +47,6 @@ function b64decode(str: string): string {
 	return buf.toString('utf-8');
 }
 
-
 export default {
     datetimeToLocal: datetimeToLocal,
     datetimeToUTC: datetimeToUTC,

@@ -38,8 +38,8 @@ function saveSettings() {
 	const learnMinutes = document.getElementById("time-input-learn-minutes").value;
 	const learnSeconds = document.getElementById("time-input-learn-seconds").value;
 
-	timerDuration = (parseInt(learnMinutes) * 60 + parseInt(learnSeconds)) * 1000;
-	updateTimerText(timerDuration);
+	//timerDuration = (parseInt(learnMinutes) * 60 + parseInt(learnSeconds)) * 1000;
+	//updateTimerText(timerDuration);
 	settingsPopup.classList.toggle("active");
 }
 
@@ -118,6 +118,7 @@ function map(value, in_min, in_max, out_min, out_max) {
 }
 
 resetTimer();
+timerCountdownText.innerHTML = `--:--`;
 
 console.log("backend_active: " + backend_active);
 

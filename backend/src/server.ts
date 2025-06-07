@@ -52,10 +52,24 @@ app.get('/', async (req, res) => {
 
 	const timer = await database.getCurrentTimerInterval(req.user.id);
 
+	let timerInfoText = "";
+
+	if (timer) {
+		if (timer.state === 'running') {
+			timerInfoText = `${timer.type == 'work' ? "Arbeitsphase" : "Pause"} für ${utils.formatDuration(timer.planned_duration)} Minuten`;
+		} else if (timer.state === 'paused') {
+			timerInfoText = `${timer.type == 'work' ? "Arbeitsphase" : "Pause"} pausiert`;
+		}
+	} else {
+		timerInfoText = "Kein Timer aktiv";
+	}
+
+
 	res.render("index", {
 		username: req.user?.name ?? "default",
 		active: timer ? true : false,
 		timer: timer,
+		timerInfoText: timerInfoText,
 	});
 });
 
@@ -141,6 +155,7 @@ app.post('/timer/start', async (req, res) => {
 		const minutes = parseInt(req.body.minutes);
 		const seconds = parseInt(req.body.seconds);
 		duration = (minutes * 60 + seconds) * 1000;
+
 	} catch {
 		res.status(400).send("Invalid duration provided");
 		return;
@@ -167,6 +182,8 @@ app.post('/timer/pausecontinuestart', async (req, res) => {
 		return;
 	}
 
+	let pauseDuration = 5 * 60 * 1000;
+
 	await database.updatePendingTimers(req.user.id);
 	const currentTimer = await database.getCurrentTimerInterval(req.user.id);
 
@@ -184,12 +201,16 @@ app.post('/timer/pausecontinuestart', async (req, res) => {
 			const minutes = parseInt(req.body.minutes);
 			const seconds = parseInt(req.body.seconds);
 			duration = (minutes * 60 + seconds) * 1000;
+
+			const pauseMinutes = parseInt(req.body.pauseMinutes);
+			const pauseSeconds = parseInt(req.body.pauseSeconds);
+			pauseDuration = (pauseMinutes * 60 + pauseSeconds) * 1000;
 		} catch {
 			res.status(400).send("Invalid duration provided");
 			return;
 		}
 
-		await timer.startTimer(req.user.id, duration);
+		await timer.startTimer(req.user.id, duration, pauseDuration);
 	}
 	res.redirect('/');
 });

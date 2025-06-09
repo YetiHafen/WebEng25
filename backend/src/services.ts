@@ -1,5 +1,5 @@
-import {IdToken, JwksResponse, OIDCConfig, User} from "./types";
-import database from "./database";
+import {IdToken, JwksResponse, OIDCConfig, User} from "./types.ts";
+import database from "./database.ts";
 
 
 export abstract class CachedService<T> {

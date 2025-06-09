@@ -1,6 +1,6 @@
 import express from "express";
-import database from "./database";
-import timer from "./timer";
+import database from "./database.ts";
+import timer from "./timer.ts";
 
 export default {
 	hello: async (req: express.Request, res: express.Response) => {

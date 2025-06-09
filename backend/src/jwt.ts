@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import {User, IdToken} from "./types";
-import {jwksService} from "./services";
+import {User, IdToken} from "./types.ts";
+import {jwksService} from "./services.ts";
 
 
 export default {

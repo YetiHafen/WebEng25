@@ -1,17 +1,17 @@
 import express from 'express';
 import expressHandlebars from 'express-handlebars';
 import path, {dirname} from 'path';
-import database from './database';
+import database from './database.ts';
 import {fileURLToPath} from 'url';
 import { HelperOptions } from 'handlebars';
-import utils from './utils';
-import auth from "./auth";
+import utils from './utils.ts';
+import auth from "./auth.ts";
 import bodyParser from 'body-parser';
-import api from './api';
-import timer from "./timer";
+import api from './api.ts';
+import timer from "./timer.ts";
 import cookieParser from "cookie-parser";
-import handlebarshelpers from './handlebarshelpers';
-import {env} from "./services";
+import handlebarshelpers from './handlebarshelpers.ts';
+import {env} from "./services.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

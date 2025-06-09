@@ -1,6 +1,6 @@
 import postgres from "postgres"
-import { ITimerInterval } from "./types";
-import {env} from "./services";
+import { ITimerInterval } from "./types.ts";
+import {env} from "./services.ts";
 
 
 const sql = postgres({

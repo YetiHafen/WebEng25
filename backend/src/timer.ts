@@ -1,5 +1,4 @@
-import { time } from "node:console";
-import database from "./database";
+import database from "./database.ts";
 
 export default {
 

@@ -1,9 +1,9 @@
 import express from "express";
-import {TokenResponse} from "./types";
-import utils from "./utils";
-import jtw from "./jwt";
-import database from "./database";
-import {env, oidcConfigService} from "./services";
+import {TokenResponse} from "./types.ts";
+import utils from "./utils.ts";
+import jtw from "./jwt.ts";
+import database from "./database.ts";
+import {env, oidcConfigService} from "./services.ts";
 
 
 

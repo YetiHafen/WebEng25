@@ -1,0 +1,267 @@
+openapi: 3.0.4
+
+info:
+  title: Timer API
+  description: API for managing a simple timer
+  version: 1.0.0
+
+paths:
+  /timer/start:
+    post:
+      summary: Start the timer
+      description: Starts the timer and returns the start time.
+      operationId: startTimer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                duration:
+                  type: integer
+                  description: Duration in seconds for the timer to run
+                  example: 3600
+      responses:
+        '200':
+          description: Timer started successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  duration:
+                    type: integer
+                    example: 3600
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid request"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access"
+  /timer/stop:
+    post:
+      summary: Stop the timer
+      description: Stops the currently running timer.
+      operationId: stopTimer
+      responses:
+        '200':
+          description: Timer stopped successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Timer stopped"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "No active timer to stop"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access"
+  /timer/pausecontinuestart:
+    post:
+      summary: Pause, start or continue the timer
+      description: Pauses the timer if it is running, or continues it if it is paused.
+      operationId: pauseContinueStartTimer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - minutes
+                - seconds
+                - pauseMinutes
+                - pauseSeconds
+              properties:
+                minutes:
+                  type: integer
+                  description: minutes
+                  example: 1
+                seconds:
+                  type: integer
+                  description: minutes
+                  example: 1
+                pauseMinutes:
+                  type: integer
+                  description: minutes
+                  example: 1
+                pauseSeconds:
+                  type: integer
+                  description: minutes
+                  example: 1
+      responses:
+        '200':
+          description: Timer paused or continued successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Timer paused"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access"
+  /timer/current:
+    get:
+      summary: Get current timer status
+      description: Returns the current status of the timer, including whether it is running or paused.
+      operationId: getCurrentTimer
+      responses:
+        '200':
+          description: Current timer status
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/TimerInterval'
+        '204':
+          description: No active timer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "No active timer"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access"
+  /timer/list:
+    get:
+      summary: List all timers
+      description: Returns a list of all active timers.
+      operationId: listTimers
+      responses:
+        '200':
+          description: A list of active timers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      example: "timer1"
+                    start_time:
+                      type: string
+                      format: date-time
+                      example: "2023-10-01T12:00:00Z"
+                    duration:
+                      type: integer
+                      example: 3600
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access"
+
+
+components:
+  schemas:
+    TimerInterval:
+      type: object
+      required:
+        - id
+        - work_session_id
+        - type
+        - timer_start
+        - planned_duration
+        - session_index
+        - state
+        - time_elapsed
+        - duration_paused
+      properties:
+        id:
+          type: string
+          description: Unique ID of this timer interval
+        work_session_id:
+          type: string
+          description: ID of the parent work session
+        type:
+          type: string
+          description: The timer’s type (e.g. “pomodoro”, “break”)
+        timer_start:
+          type: integer
+          format: int64
+          description: Unix-ms timestamp when this interval started
+        timer_end:
+          type: integer
+          format: int64
+          nullable: true
+          description: Unix-ms timestamp when interval ended (null if still running)
+        planned_duration:
+          type: integer
+          description: How long (in seconds) this interval was planned to run
+        session_index:
+          type: integer
+          description: Which iteration of the session this interval is
+        notes:
+          type: string
+          nullable: true
+          description: Any free-form notes
+        state:
+          type: string
+          enum: [running, paused]
+          description: Current state of this interval
+        time_elapsed:
+          type: integer
+          description: Milliseconds elapsed so far (including paused time)
+        duration_paused:
+          type: integer
+          description: Total milliseconds spent paused

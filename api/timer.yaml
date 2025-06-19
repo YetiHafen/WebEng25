@@ -1,0 +1,43 @@
+openapi: 3.0.4
+
+info:
+  title: Timer API
+  description: API for managing a simple timer
+  version: 1.0.0
+
+paths:
+  /api/timer/start:
+    post:
+      summary: Start the timer
+      description: Starts the timer and returns the start time.
+      responses:
+        '200':
+          description: Timer started successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  duration:
+                    type: integer
+                    example: 3600
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid request"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access"

@@ -1,10 +1,22 @@
 {
-  "name": "Timer Extension",
-  "description": "Base Level Extension",
-  "version": "1.0",
   "manifest_version": 3,
+  "name": "Timer Extension",
+  "version": "1.0.0",
+  "permissions": [],
+  "host_permissions": [],
+	"icons": {
+		"512": "./icon.png"
+	},
+  "background": {
+    "service_worker": "dist/background.js"
+  },
   "action": {
-    "default_popup": "index.html",
-    "default_icon": "icon.png"
-  }
+    "default_popup": "src/popup/index.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["dist/content.js"]
+    }
+  ]
 }

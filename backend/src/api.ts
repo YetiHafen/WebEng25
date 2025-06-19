@@ -36,52 +36,92 @@ export default {
 	},
 	stopTimer: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {
-			res.status(401).send("Not Authenticated");
+			res.status(401).json({error: "Not Authenticated"});
 			return;
 		}
 
 		const stopResult = await timer.stopTimer(req.user.id);
 
 		if (!stopResult.success) {
-			res.status(400).send(stopResult.errorText);
+			res.status(400).json({error: stopResult.errorText});
 			return;
 		}
 
-		res.json({
+		res.status(200).json({
 			message: "Timer stopped"
 		});
 	},
 	pauseTimer: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {
-			res.status(401).send("Not Authenticated");
+			res.status(401).json({error: "Not Authenticated"});
 			return;
 		}
 
 		const result = await timer.pauseTimer(req.user.id);
 
 		if (!result.success) {
-			res.status(400).send(result.errorText);
+			res.status(400).json({error: result.errorText});
 			return;
 		}
 		res.json({message: "Timer paused", timeElapsed: result.timeElapsed});
 	},
 	continueTimer: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {
-			res.status(401).send("Not Authenticated");
+			res.status(401).json({error: "Not Authenticated"});
 			return;
 		}
 
 		const result = await timer.continueTimer(req.user.id);
 		if (!result.success) {
-			res.status(400).send(result.errorText);
+			res.status(400).json({error: result.errorText});
 			return;
 		}
 
 		res.json({message: "Timer continued", newDurationPaused: result.newDurationPaused});
 	},
+	pauseContinueStart: async (req: express.Request, res: express.Response) => {
+		if (!req.user) {
+			res.status(401).json({error: "Not Authenticated"});
+			return;
+		}
+		let pauseDuration = 5 * 60 * 1000;
+		
+		await database.updatePendingTimers(req.user.id);
+		const currentTimer = await database.getCurrentTimerInterval(req.user.id);
+	
+		if (currentTimer) {
+			if (currentTimer.state === 'running') {
+				await timer.pauseTimer(req.user.id);
+			}
+			else if (currentTimer.state === 'paused') {
+				await timer.continueTimer(req.user.id);
+			}
+		} else {
+			let duration: number;
+	
+			try {
+				const minutes = parseInt(req.body.minutes);
+				const seconds = parseInt(req.body.seconds);
+				duration = (minutes * 60 + seconds) * 1000;
+	
+				const pauseMinutes = parseInt(req.body.pauseMinutes);
+				const pauseSeconds = parseInt(req.body.pauseSeconds);
+				pauseDuration = (pauseMinutes * 60 + pauseSeconds) * 1000;
+			} catch {
+				res.status(400).json({error: "Invalid duration provided"});
+				return;
+			}
+	
+			await timer.startTimer(req.user.id, duration, pauseDuration);
+		}
+
+		res.json({
+			message: "Timer started or paused/continued"
+		});
+	},
 	listTimers: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {
-			res.status(401).send("Not Authenticated");
+			res.status(401).json({error: "Not Authenticated"});
 			return;
 		}
 
@@ -92,7 +132,7 @@ export default {
 	},
 	currentTimer: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {
-			res.status(401).send("Not Authenticated");
+			res.status(401).json({error: "Not Authenticated"});
 			return;
 		}
 
@@ -108,7 +148,7 @@ export default {
 	},
 	listHistory: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {
-			res.status(401).send("Not Authenticated");
+			res.status(401).json({error: "Not Authenticated"});
 			return;
 		}
 
@@ -126,7 +166,7 @@ export default {
 	},
 	clearHistory: async (req: express.Request, res: express.Response) => {
 		if (!req.user) {
-			res.status(401).send("Not Authenticated");
+			res.status(401).json({error: "Not Authenticated"});
 			return;
 		}
 

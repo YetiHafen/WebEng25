@@ -257,6 +257,7 @@ app.get('/api/timer/list', api.listTimers)
 app.get('/api/timer/current', api.currentTimer);
 
 app.post('/api/timer/start', api.startTimer);
+app.post('/api/timer/pausecontinuestart', api.pauseContinueStart);
 app.post('/api/timer/stop', api.stopTimer);
 app.post('/api/timer/pause', api.pauseTimer);
 app.post('/api/timer/continue', api.continueTimer);

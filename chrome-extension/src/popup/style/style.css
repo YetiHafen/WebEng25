@@ -1,0 +1,174 @@
+@font-face {
+  font-family: "poetsenone";
+  src: url("./../assets/fonts/PoetsenOne-Regular.ttf") format("truetype");
+}
+* {
+  font-family: "poetsenone", sans-serif;
+  color: white;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background-color: black;
+}
+
+body {
+  width: 300px;
+  height: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timer-container {
+  width: 250px;
+  min-width: 250px;
+  height: 250px;
+  min-height: 250px;
+  margin: 20px 0;
+}
+.timer-container .timer-ring {
+  background-color: #232323;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: conic-gradient(#0084FF 0deg 45deg, #232323 45deg 360deg);
+}
+.timer-container .timer-ring .timer-center {
+  background-color: black;
+  width: calc(100% - 40px);
+  height: calc(100% - 40px);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: x-large;
+}
+.timer-container .timer-ring .timer-center p, .timer-container .timer-ring .timer-center h1 {
+  margin: 0;
+  text-align: center;
+}
+
+button {
+  background-color: #353535;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  margin: 10px;
+  padding: 10px;
+  cursor: pointer;
+}
+button:hover {
+  background-color: #303030;
+}
+
+.timer-controls {
+  display: flex;
+  justify-content: space-around;
+  gap: 5px;
+}
+.timer-controls button {
+  height: 70px;
+  width: 100%;
+  background-color: #232323;
+}
+.timer-controls button svg {
+  width: 100%;
+  height: 100%;
+}
+
+.settings-popup {
+  position: absolute;
+  box-sizing: border-box;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 500px;
+  background-color: #232323;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: large;
+  padding: 5px;
+  z-index: 1000;
+}
+.settings-popup h1 {
+  font-size: large;
+}
+.settings-popup h2 {
+  font-size: medium;
+  margin: 0;
+}
+.settings-popup p {
+  font-size: small;
+  margin: 0;
+  text-align: center;
+}
+
+.time-input {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+}
+.time-input input[type=number] {
+  appearance: textfield;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.time-input input[type=number]::-webkit-inner-spin-button,
+.time-input input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+.time-input .time-input-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.time-input input[type=number] {
+  border: none;
+  background-color: rgb(105, 105, 105);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 40px;
+  height: 40px;
+  outline: none;
+  font-size: larger;
+  padding: 0;
+}
+.time-input button {
+  margin: 0;
+  width: 40px;
+  height: 30px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #353535;
+  font-size: larger;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.time-input button.val-up {
+  border-radius: 5px 5px 0 0;
+}
+.time-input button.val-down {
+  border-radius: 0 0 5px 5px;
+}
+
+/*# sourceMappingURL=style.css.map */

@@ -3,8 +3,8 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link href="./style.css" type="text/css" rel="stylesheet">
-	<script defer src="./script.js"></script>
+	<link href="./style/style.css" type="text/css" rel="stylesheet">
+	<script defer src="../../dist/popup.js"></script>
 	<title>Document</title>
 </head>
 <body>
@@ -32,7 +32,7 @@
 					d="M15 6.75a.75.75 0 0 0-.75.75V18a.75.75 0 0 0 .75.75h.75a.75.75 0 0 0 .75-.75V7.5a.75.75 0 0 0-.75-.75H15ZM20.25 6.75a.75.75 0 0 0-.75.75V18c0 .414.336.75.75.75H21a.75.75 0 0 0 .75-.75V7.5a.75.75 0 0 0-.75-.75h-.75ZM5.055 7.06C3.805 6.347 2.25 7.25 2.25 8.69v8.122c0 1.44 1.555 2.343 2.805 1.628l7.108-4.061c1.26-.72 1.26-2.536 0-3.256L5.055 7.061Z"/>
 			</svg>
 		</button>
-		<button class="button-type-square" id="timer-cancel">
+		<button class="button-type-square" id="timer-stop">
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
 				<path fill-rule="evenodd"
 					  d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm6-2.438c0-.724.588-1.312 1.313-1.312h4.874c.725 0 1.313.588 1.313 1.313v4.874c0 .725-.588 1.313-1.313 1.313H9.564a1.312 1.312 0 0 1-1.313-1.313V9.564Z"
@@ -40,10 +40,43 @@
 			</svg>
 		</button>
 	</div>
-	<button onclick="startTimer()">start</button>
-	<button onclick="stopTimer()">stop</button>
-	<button onclick="pauseTimer()">pause</button>
-	<button onclick="continueTimer()">continue</button>
-	<p id="timer-status"></p>
+
+	<div class="settings-popup" id="settings-popup">
+		<h1>Einstellungen</h1>
+		<h2>Dauer Lernphase</h2>
+		<div class="time-input">
+			<div class="time-input-field">
+				<button class="val-up">+</button>
+				<input form="start-form" id="minutes" id="time-input-learn-minutes" type="number" min="0" max="99" value="25">
+				<button class="val-down">-</button>
+			</div>
+
+			<span>:</span>
+			<div class="time-input-field">
+				<button class="val-up">+</button>
+				<input form="start-form" id="seconds" id="time-input-learn-seconds" type="number" min="0" max="59" value="00">
+				<button class="val-down">-</button>
+			</div>
+		</div>
+
+		<h2>Dauer Pause</h2>
+		<div class="time-input">
+			<div class="time-input-field">
+				<button class="val-up">+</button>
+				<input form="start-form" id="pauseMinutes" id="time-input-learn-minutes" type="number" min="0" max="99" value="5">
+				<button class="val-down">-</button>
+			</div>
+
+			<span>:</span>
+			<div class="time-input-field">
+				<button class="val-up">+</button>
+				<input form="start-form" id="pauseSeconds" id="time-input-learn-seconds" type="number" min="0" max="59" value="00">
+				<button class="val-down">-</button>
+			</div>
+		</div>
+		<p>Die große Pause nach 4 Arbeitseinheiten ist die Pausenzeit mal 4</p>
+
+		<button id="settings-save">speichern</button>
+	</div>
 </body>
 </html>

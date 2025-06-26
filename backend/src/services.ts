@@ -41,7 +41,7 @@ class Env {
 
 	constructor() {
 		this.PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
-		this.DB_HOST = process.env.DB_HOST || 'localhost';
+		this.DB_HOST = process.env.DB_HOST || 'postgres';
 		this.DB_PORT = process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432
 		this.DB_USER = process.env.DB_USER || 'postgres';
 		this.DB_PASSWORD = process.env.DB_PASSWORD || 'postgres';

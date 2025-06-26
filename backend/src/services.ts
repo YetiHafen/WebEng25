@@ -34,7 +34,7 @@ class Env {
 	public readonly DB_PORT: number;
 	public readonly DB_USER: string;
 	public readonly DB_PASSWORD: string;
-	public readonly DB_DATABASE: string;
+	public readonly DB: string;
 	public readonly OPENID_CONFIG_URL: string;
 	public readonly OAUTH_CLIENT_ID: string;
 	public readonly OAUTH_CLIENT_SECRET: string;
@@ -45,7 +45,7 @@ class Env {
 		this.DB_PORT = process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432
 		this.DB_USER = process.env.DB_USER || 'postgres';
 		this.DB_PASSWORD = process.env.DB_PASSWORD || 'postgres';
-		this.DB_DATABASE = process.env.DB_DATABASE || 'postgres';
+		this.DB = process.env.DB || 'postgres';
 		this.OPENID_CONFIG_URL = process.env.OPENID_CONFIG_URL || (() => {throw new Error("OPENID_CONFIG_URL not set");})();
 		this.OAUTH_CLIENT_ID = process.env.OAUTH_CLIENT_ID || (() => {throw new Error("OAUTH_CLIENT_ID not set");})();
 		this.OAUTH_CLIENT_SECRET = process.env.OAUTH_CLIENT_SECRET || (() => {throw new Error("OAUTH_CLIENT_SECRET not set");})();

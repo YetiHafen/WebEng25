@@ -8,7 +8,7 @@ const sql = postgres({
 	port: env.DB_PORT,
 	username: env.DB_USER,
 	password: env.DB_PASSWORD,
-	database: env.DB_DATABASE,
+	database: env.DB,
 });
 
 

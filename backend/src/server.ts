@@ -66,7 +66,7 @@ app.get('/', async (req, res) => {
 
 
 	res.render("index", {
-		username: req.user?.name ?? "default",
+		username: req.user.preferred_username,
 		active: timer ? true : false,
 		timer: timer,
 		timerInfoText: timerInfoText,
@@ -87,7 +87,7 @@ app.get('/history', async (req, res) => {
 
 	if (workSessions.length === 0) {
 		res.render("history", {
-			username: req.user.name,
+			username: req.user.preferred_username,
 			history: [],
 		});
 		return;
@@ -128,7 +128,7 @@ app.get('/history', async (req, res) => {
 	}
 
 	res.render("history", {
-		username: req.user.name,
+		username: req.user.preferred_username,
 		history: sessionList,
 	});
 });

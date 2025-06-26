@@ -1,7 +1,7 @@
 export type User = {
 	id: string;
 	name?: string;
-	perferred_username: string;
+	preferred_username: string;
 	given_name?: string;
 	family_name?: string;
 	email?: string;

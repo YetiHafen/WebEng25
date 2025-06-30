@@ -21,6 +21,8 @@ ENV NODE_ENV=production
 WORKDIR /app
 
 COPY --from=build /app/build /app
+COPY --from=build /app/src/views /app/views
+COPY --from=build /app/src/public /app/public
 COPY package.json .
 RUN npm install
 

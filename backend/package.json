@@ -7,7 +7,7 @@
 		"start": "tsx src/server.ts",
 		"dev": "nodemon --watch src -e ts --exec \"dotenvx -- run npm start\"",
 		"build": "tsc",
-		"docker:build": "dotenvx -- run docker build --build-arg OPENID_CONFIG_URL=$OPENID_CONFIG_URL --build-arg OAUTH_CLIENT_ID=$OAUTH_CLIENT_ID --build-arg OAUTH_CLIENT_SECRET=$OAUTH_CLIENT_SECRET -t docker-registry.cloudnb.de/reisegruppe-spezi:latest .",
+		"docker:build": "dotenvx run -- node exec.js docker build --build-arg OPENID_CONFIG_URL=$OPENID_CONFIG_URL --build-arg OAUTH_CLIENT_ID=$OAUTH_CLIENT_ID --build-arg OAUTH_CLIENT_SECRET=$OAUTH_CLIENT_SECRET -t docker-registry.cloudnb.de/reisegruppe-spezi:latest .",
 		"docker:push": "docker push docker-registry.cloudnb.de/reisegruppe-spezi:latest"
 	},
 	"keywords": [],

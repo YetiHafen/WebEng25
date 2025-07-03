@@ -3,9 +3,9 @@ import { HelperOptions } from "handlebars";
 export default {
     equals: function (a: any, b: any, options: HelperOptions) {
 		if (a === b) {
-			return options.fn(this);
+			return options.fn ? options.fn(this) : arguments[2];
 		} else {
-			return options.inverse(this);
+			return options.inverse ? options.inverse(this) : arguments[3];
 		}
 	},
 	shouldShowAddNotes: function(options: HelperOptions) {

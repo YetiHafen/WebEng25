@@ -21,7 +21,7 @@
 					
 					<p>{{@key}}</p>
 					{{#each timer_intervals}}
-						<div class="history-item {{#equals type "work"}}item-work{{else}}item-break{{/equals}}" onclick="() => { console.log('clicked') }">
+						<div class="history-item {{equals type 'work' 'item-work' 'item-break'}}" onclick="() => { console.log('clicked') }">
 							<table>
 								<tr>
 									<td>Id</td>

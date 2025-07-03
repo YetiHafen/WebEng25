@@ -1,3 +1,10 @@
+lint:
+ stage: lint
+ image: node:20
+ script:
+  - cd backend
+  - npm install
+  - npx prettier --check ./src
 build:
  stage: build
  image: 

@@ -1,3 +1,7 @@
+stages:
+  - lint
+  - build
+
 lint:
  stage: lint
  image: node:20

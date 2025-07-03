@@ -1,0 +1,11 @@
+build:
+ stage: build
+ image: 
+  name: gcr.io/kaniko-project/executor:v1.24.0-debug
+  entrypoint: [""]
+ script:
+  - 'echo "{\"auths\": {\"docker-registry.cloudnb.de\": {\"auth\": \"$(echo -n "${DOCKER_REGISTRY_AUTH}" | base64)\"}}}" > /kaniko/.docker/config.json'
+  - /kaniko/executor
+    --context "${CI_PROJECT_DIR}"
+    --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
+    --destination="docker-registry.cloudnb.de/reisegruppe-spezi:latest"

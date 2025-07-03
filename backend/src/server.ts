@@ -230,7 +230,7 @@ app.post('/timer/notes', async (req, res) => {
 	}
 
 	if (!req.body.notes) {
-		res.status(400).send("No notes provided");
+		res.status(400).redirect('/');
 		return;
 	}
 

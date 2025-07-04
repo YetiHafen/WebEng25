@@ -15,6 +15,8 @@ export default {
 			return next();
 		}
 
+		
+
 		// identify user from token
 		if (req.cookies.token) {
 			const tokenData = await jtw.decodeToken(req.cookies.token);
@@ -30,6 +32,10 @@ export default {
 		const auth_url: string = config.authorization_endpoint;
 
 		const redirectUri = `${req.protocol}://${req.host}/oauth/callback`;
+
+		if (req.path.includes('/api/')) {
+			return next();
+		}
 
 		res.redirect(`${auth_url}?response_type=code&client_id=${env.OAUTH_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=openid`);
 	},

@@ -71,6 +71,21 @@ document.querySelectorAll(".val-down").forEach(button => {
 	});
 });
 
+
+async function checkLogin() {
+	try {
+		const res = await api.getCurrentTimer();
+	}
+	catch (error) {
+		console.log("User is not logged in, redirecting to login page");
+		chrome.tabs.create({ url: "http://localhost:3000/" });
+		return;
+	}
+}
+
+checkLogin()
+
+
 async function loadTimer() {
 	try {
 		const timer = await api.getCurrentTimer();
@@ -189,3 +204,5 @@ function formatDuration(duration: number): string {
 	const seconds = Math.floor((duration % 60000) / 1000);
 	return `${String('0' + minutes).slice(-2)}:${String('0' + seconds).slice(-2)}`;
 }
+
+

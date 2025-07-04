@@ -17,7 +17,6 @@ for (let i = 0; i < args.length; i++) {
 	}
 	if(process.env[found]) {
 		args[i] = args[i].replaceAll(`$${found}`, process.env[found]);
-		console.log("Replace:", `$${found}`, 'with', process.env[found]);
 	}
 }
 child_process.spawn(command, args, {stdio: 'inherit'});

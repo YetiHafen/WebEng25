@@ -1,22 +1,25 @@
 stages:
-  - lint
-  - build
+    - lint
+    - build
 
 lint:
- stage: lint
- image: node:20
- script:
-  - cd backend
-  - npm install
-  - npx prettier --check ./src --write
+    stage: lint
+    image: node:20
+    script:
+        - cd backend
+        - npm install
+        - npx prettier --check ./src --write
 build:
- stage: build
- image: 
-  name: gcr.io/kaniko-project/executor:v1.24.0-debug
-  entrypoint: [""]
- script:
-  - 'echo "{\"auths\": {\"docker-registry.cloudnb.de\": {\"auth\": \"$(echo -n "${DOCKER_REGISTRY_AUTH}" | base64)\"}}}" > /kaniko/.docker/config.json'
-  - /kaniko/executor
-    --context "${CI_PROJECT_DIR}/backend"
-    --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
-    --destination="docker-registry.cloudnb.de/reisegruppe-spezi:latest"
+    stage: build
+    image:
+        name: gcr.io/kaniko-project/executor:v1.24.0-debug
+        entrypoint: [ "" ]
+    script:
+        - 'echo "{\"auths\": {\"docker-registry.cloudnb.de\": {\"auth\": \"$(echo -n "${DOCKER_REGISTRY_AUTH}" | base64)\"}}}" > /kaniko/.docker/config.json'
+        - /kaniko/executor
+            --context "${CI_PROJECT_DIR}/backend"
+            --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
+            --destination="docker-registry.cloudnb.de/reisegruppe-spezi:latest"
+            --build-arg OPENID_CONFIG_URL="${OPENID_CONFIG_URL}"
+            --build-arg OAUTH_CLIENT_ID="${OAUTH_CLIENT_ID}"
+            --build-arg OAUTH_CLIENT_SECRET="${OAUTH_CLIENT_SECRET}"

@@ -6,6 +6,32 @@ info:
   version: 1.0.0
 
 paths:
+  /status:
+    get:
+      summary: Get API status
+      description: Returns the current status of the API.
+      operationId: getStatus
+      responses:
+        '200':
+          description: API is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access"
   /timer/start:
     post:
       summary: Start the timer

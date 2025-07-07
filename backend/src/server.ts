@@ -252,6 +252,21 @@ app.post('/history/clear', async (req, res) => {
 });
 
 // API Endpoints
+app.get('/api/status', (req, res) => {
+	if (!req.user) {
+		res.status(401).send("Not Authenticated");
+		return;
+	}
+
+	res.json({
+		status: "ok",
+		user: {
+			id: req.user.id,
+			username: req.user.preferred_username,
+		}
+	});
+})
+
 // timer
 app.get('/api/timer/list', api.listTimers)
 app.get('/api/timer/current', api.currentTimer);

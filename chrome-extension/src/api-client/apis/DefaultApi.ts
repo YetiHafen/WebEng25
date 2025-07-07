@@ -16,12 +16,13 @@
 import * as runtime from '../runtime';
 import type {
   GetCurrentTimer204Response,
+  GetStatus200Response,
+  GetStatus401Response,
   ListTimers200ResponseInner,
   PauseContinueStartTimer200Response,
   PauseContinueStartTimerRequest,
   StartTimer200Response,
   StartTimer400Response,
-  StartTimer401Response,
   StartTimerRequest,
   StopTimer200Response,
   StopTimer400Response,
@@ -30,6 +31,10 @@ import type {
 import {
     GetCurrentTimer204ResponseFromJSON,
     GetCurrentTimer204ResponseToJSON,
+    GetStatus200ResponseFromJSON,
+    GetStatus200ResponseToJSON,
+    GetStatus401ResponseFromJSON,
+    GetStatus401ResponseToJSON,
     ListTimers200ResponseInnerFromJSON,
     ListTimers200ResponseInnerToJSON,
     PauseContinueStartTimer200ResponseFromJSON,
@@ -40,8 +45,6 @@ import {
     StartTimer200ResponseToJSON,
     StartTimer400ResponseFromJSON,
     StartTimer400ResponseToJSON,
-    StartTimer401ResponseFromJSON,
-    StartTimer401ResponseToJSON,
     StartTimerRequestFromJSON,
     StartTimerRequestToJSON,
     StopTimer200ResponseFromJSON,
@@ -90,6 +93,34 @@ export class DefaultApi extends runtime.BaseAPI {
      */
     async getCurrentTimer(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TimerInterval> {
         const response = await this.getCurrentTimerRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Returns the current status of the API.
+     * Get API status
+     */
+    async getStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetStatus200Response>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/status`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetStatus200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Returns the current status of the API.
+     * Get API status
+     */
+    async getStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetStatus200Response> {
+        const response = await this.getStatusRaw(initOverrides);
         return await response.value();
     }
 

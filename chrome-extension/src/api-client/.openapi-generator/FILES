@@ -2,12 +2,13 @@ apis/DefaultApi.ts
 apis/index.ts
 index.ts
 models/GetCurrentTimer204Response.ts
+models/GetStatus200Response.ts
+models/GetStatus401Response.ts
 models/ListTimers200ResponseInner.ts
 models/PauseContinueStartTimer200Response.ts
 models/PauseContinueStartTimerRequest.ts
 models/StartTimer200Response.ts
 models/StartTimer400Response.ts
-models/StartTimer401Response.ts
 models/StartTimerRequest.ts
 models/StopTimer200Response.ts
 models/StopTimer400Response.ts

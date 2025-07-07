@@ -74,11 +74,12 @@ document.querySelectorAll(".val-down").forEach(button => {
 
 async function checkLogin() {
 	try {
-		const res = await api.getCurrentTimer();
+		const res = await api.getStatus();
 	}
 	catch (error) {
+		console.log(error)
 		console.log("User is not logged in, redirecting to login page");
-		chrome.tabs.create({ url: "http://localhost:3000/" });
+		//chrome.tabs.create({ url: "http://localhost:3000/" });
 		return;
 	}
 }

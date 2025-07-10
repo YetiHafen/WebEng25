@@ -1,7 +1,7 @@
 import { Configuration, DefaultApi } from "../api-client";
 
 const config = new Configuration({
-	basePath: "http://localhost:3000/api",
+	basePath: "https://reisegruppe-spezi.cloudnb.de/api",
 });
 const api= new DefaultApi(config);
 

@@ -116,6 +116,29 @@ async function getTimerIntervals(userId: string): Promise<ITimerInterval[]> {
 	return timers;
 }
 
+async function getTimersInSession(workSessionId: string): Promise<ITimerInterval[]> {
+	const result = await sql`SELECT * FROM timer_interval WHERE work_session_id = ${workSessionId} ORDER BY timer_start DESC`;
+	const timers: ITimerInterval[] = [];
+	for (const row of result) {
+		const timer: ITimerInterval = {
+			id: row.id,
+			work_session_id: row.work_session_id,
+			type: row.type,
+			timer_start: new Date(row.timer_start + 'Z').getTime(),
+			timer_end: row.timer_end? row.timer_end.getTime() : null,
+			planned_duration: row.planned_duration,
+			session_index: row.session_index,
+			notes: row.notes || "",
+			state: row.state,
+			time_elapsed: row.time_elapsed || 0,
+			duration_paused: row.duration_paused || 0
+		};
+
+		timers.push(timer);
+	}
+	return timers;
+}
+
 async function getRunningTimers(userId: string): Promise<ITimerInterval[]> {
 	const result = await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id AND (state = 'running' OR state = 'paused')`;
 
@@ -190,4 +213,5 @@ export default {
 	createNewTimer: createNewTimer,
 	createNewWorkSession: createNewWorkSession,
 	updatePendingTimers: updatePendingTimers,
+	getTimersInSession: getTimersInSession
 }

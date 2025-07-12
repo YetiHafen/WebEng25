@@ -19,9 +19,11 @@
 						{{/if}}
 					{{/each}}
 					
-					<p>{{@key}}</p>
+					<p>Sitzungs-ID: {{@key}}</p>
+					<p>Gesamte Zeit {{ total_actual_duration }}</p>
+					<p>Info: Die Gesamte Zeit enthält auch die Pausen die in der Pomodoro-Technik vorgeschrieben werden. Lediglich die Pausen die man durchs pausieren des Timers künstlich erzeugt werden weggelassen.</p>
 					{{#each timer_intervals}}
-						<div class="history-item {{equals type 'work' 'item-work' 'item-break'}}" onclick="() => { console.log('clicked') }">
+						<div class="history-item {{equals type 'work' 'item-work' 'item-break'}}">
 							<table>
 								<tr>
 									<td>Id</td>
@@ -38,6 +40,10 @@
 								<tr>
 									<td>Beented am</td>
 									<td data-timer-end-utc="{{timer_end}}"></td>
+								</tr>
+								<tr>
+									<td>Tatsächliche Arbeitszeit</td>
+									<td>{{ actual_duration }} Minuten</td>
 								</tr>
 							</table>
 							<button class="history-item-detail-button" onclick="openHistoryItemDetailPopup('{{id}}')">Details</button>
@@ -69,10 +75,13 @@
 										<td>Geplante Zeit</td>
 										<td>{{planned_duration_formatted}}</td>
 									</tr>
-									<tr>
-										<td>Notizen</td>
-										<td>{{this.notes}}</td>
-									</tr>
+									{{#equals type 'work'}}
+										<tr>
+											<td>Notizen</td>
+											<td>{{this.notes}}</td>
+										</tr>
+									{{/equals}}
+									
 								</table>
 								<button onclick="closeHistoryItemDetailPopup()">fertig</button>
 							</div>
@@ -99,6 +108,12 @@
 		if (item.textContent === 'Invalid Date') {
 			item.textContent = 'Noch aktiv';
 		}
+	});
+
+	document.querySelectorAll('[data-timer-actual-duration]').forEach(item => {
+		let data = item.getAttribute('data-timer-actual-duration').split('-');
+		const duration = new Date(data[1] + 'Z') - new Date(data[0] + 'Z');
+		item.textContent = duration + " ms";
 	});
 
 	function clearHistory() {

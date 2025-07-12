@@ -52,6 +52,8 @@ app.get('/', async (req, res) => {
 
 	const timer = await database.getCurrentTimerInterval(req.user.id);
 
+	let notes = "";
+
 	let timerInfoText = "";
 
 	if (timer) {
@@ -60,6 +62,16 @@ app.get('/', async (req, res) => {
 		} else if (timer.state === 'paused') {
 			timerInfoText = `${timer.type == 'work' ? "Arbeitsphase" : "Pause"} pausiert`;
 		}
+
+		const timersInSession = await database.getTimersInSession(timer.work_session_id);
+
+		if (timersInSession.length > 0) {
+			const previousTimer = timersInSession[1];
+			if (previousTimer.type === 'work') {
+				notes = previousTimer.notes || "";
+			}
+		}
+
 	} else {
 		timerInfoText = "Kein Timer aktiv";
 	}
@@ -70,6 +82,7 @@ app.get('/', async (req, res) => {
 		active: timer ? true : false,
 		timer: timer,
 		timerInfoText: timerInfoText,
+		notes: notes,
 	});
 });
 
@@ -95,8 +108,11 @@ app.get('/history', async (req, res) => {
 
 	let sessionList: any = {};
 
+	
+
 	for (const session of workSessions) {
 		const timerIntervals = await database.sql`SELECT * FROM timer_interval WHERE work_session_id = ${session.id} ORDER BY timer_start DESC`;
+
 		if (timerIntervals.length > 0) {
 			sessionList[session.id] = {
 				id: session.id,
@@ -112,7 +128,42 @@ app.get('/history', async (req, res) => {
 					type: ti.type,
 					duration_paused_formatted: utils.formatDuration(ti.duration_paused || 0),
 					planned_duration_formatted: utils.formatDuration(ti.planned_duration),
+					actual_duration: ti.timer_end ? utils.formatDuration(new Date(ti.timer_end + 'Z').getTime() - new Date(ti.timer_start + 'Z').getTime() - ti.duration_paused) : "--:--",
 				}))
+			};
+		}
+
+		if (timerIntervals.length > 0) {
+
+			let total_actual_duration = 0;
+			let timer_intervals = timerIntervals.map((ti: any) => {
+
+				let actual_duration = 0;
+				if (ti.timer_end) {
+					actual_duration = new Date(ti.timer_end + 'Z').getTime() - new Date(ti.timer_start + 'Z').getTime() - ti.duration_paused;
+					total_actual_duration += actual_duration;
+				} 
+
+				return {
+					id: ti.id,
+					duration_paused: ti.duration_paused || 0,
+					timer_start: ti.timer_start,
+					timer_end: ti.timer_end,
+					planned_duration: ti.planned_duration,
+					session_index: ti.session_index,
+					notes: ti.notes || "",
+					state: ti.state,
+					type: ti.type,
+					duration_paused_formatted: utils.formatDuration(ti.duration_paused || 0),
+					planned_duration_formatted: utils.formatDuration(ti.planned_duration),
+					actual_duration: ti.timer_end ? utils.formatDuration(actual_duration) : "--:--",
+				}
+			})
+
+			sessionList[session.id] = {
+				id: session.id,
+				timer_intervals: timer_intervals,
+				total_actual_duration: utils.formatDuration(total_actual_duration),
 			};
 		}
 	}
@@ -234,7 +285,17 @@ app.post('/timer/notes', async (req, res) => {
 		return;
 	}
 
-	await database.sql`UPDATE timer_interval SET notes = ${req.body.notes} WHERE id = ${currentTimer.id}`;
+	const timersInSession = await database.getTimersInSession(currentTimer.work_session_id);
+
+	if (timersInSession.length > 0) {
+		const previousTimer = timersInSession[1];
+		if (previousTimer.type === 'work') {
+			await database.sql`UPDATE timer_interval SET notes = ${req.body.notes} WHERE id = ${previousTimer.id}`;
+		}
+	}
+
+
+	//await database.sql`UPDATE timer_interval SET notes = ${req.body.notes} WHERE id = ${currentTimer.id}`;
 
 	res.redirect('/');
 });

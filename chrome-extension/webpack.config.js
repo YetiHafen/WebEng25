@@ -3,7 +3,7 @@ const path = require("path");
 module.exports = {
   mode: "production",
   entry: {
-    popup:      "./src/popup/index.ts"
+    popup: "./src/popup/index.ts"
   },
   output: {
     path: path.resolve(__dirname, "dist"),

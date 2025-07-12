@@ -1,7 +1,10 @@
 import { Configuration, DefaultApi } from "../api-client";
 
+let serverUrl = "https://reisegruppe-spezi.cloudnb.de";
+//serverUrl = "http://localhost:3000"; // Use this for local development
+
 const config = new Configuration({
-	basePath: "https://reisegruppe-spezi.cloudnb.de/api",
+	basePath: `${serverUrl}/api`,
 });
 const api= new DefaultApi(config);
 
@@ -79,7 +82,7 @@ async function checkLogin() {
 	catch (error) {
 		console.log(error)
 		console.log("User is not logged in, redirecting to login page");
-		//chrome.tabs.create({ url: "http://localhost:3000/" });
+		chrome.tabs.create({ url: serverUrl });
 		return;
 	}
 }

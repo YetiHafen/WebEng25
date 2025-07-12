@@ -7,10 +7,6 @@
 	"icons": {
 		"512": "./icon.png"
 	},
-	"background": {
-		"service_worker": "dist/background.js",
-		"scripts": ["dist/background.js"]
-	},
 	"action": {
 		"default_popup": "src/popup/index.html"
 	},

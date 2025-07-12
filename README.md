@@ -34,4 +34,4 @@ Sofern man sich auf der Webseite angemeldet hat kann man auch auf die Chrome-Ext
 
 ### Nutzung verschiedener Backends
 
-Um verschiedene Backends mit der Chrome-Extension nutzen zu können muss in der /src/popup/index.ts Datei in Zeile 4 der basePath geändert werden. Fürs lokale testen kann hier `http://localhost:3000/api` genutzt werden. Um das Backend auf dem Server zu nutzen wird `https://reisegruppe-spezi.cloudnb.de/api` eingesetzt.
+Um verschiedene Backends mit der Chrome-Extension nutzen zu können muss in der /src/popup/index.ts Datei in Zeile 4 die serverUrl auskommentiert werden.

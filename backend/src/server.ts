@@ -65,7 +65,7 @@ app.get('/', async (req, res) => {
 
 		const timersInSession = await database.getTimersInSession(timer.work_session_id);
 
-		if (timersInSession.length > 0) {
+		if (timersInSession.length > 1) {
 			const previousTimer = timersInSession[1];
 			if (previousTimer.type === 'work') {
 				notes = previousTimer.notes || "";

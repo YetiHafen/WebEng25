@@ -35,11 +35,11 @@
 								</tr>
 								<tr>
 									<td>Gestartet am</td>
-									<td data-timer-start-utc="{{timer_start}}"></td>
+									<td>{{ timer_start_formatted }}</td>
 								</tr>
 								<tr>
 									<td>Beented am</td>
-									<td data-timer-end-utc="{{timer_end}}"></td>
+									<td>{{ timer_end_formatted }}</td>
 								</tr>
 								<tr>
 									<td>Tatsächliche Arbeitszeit</td>
@@ -61,11 +61,11 @@
 									</tr>
 									<tr>
 										<td>Gestartet am</td>
-										<td data-timer-start-utc="{{timer_start}}"></td>
+										<td>{{timer_start_formatted}}</td>
 									</tr>
 									<tr>
 										<td>Beendet am</td>
-										<td data-timer-end-utc="{{timer_end}}"></td>
+										<td>{{timer_end_formatted}}</td>
 									</tr>
 									<tr>
 										<td>Pausierte Zeit</td>
@@ -97,43 +97,6 @@
 </div>
 
 <script>
-	document.querySelectorAll('[data-timer-start-utc]').forEach(item => {
-		const utcDate = new Date(item.getAttribute('data-timer-start-utc') + "Z");
-		item.textContent = utcDate.toLocaleString();
-	});
-
-	document.querySelectorAll('[data-timer-end-utc]').forEach(item => {
-		const utcDate = new Date(item.getAttribute('data-timer-end-utc') + "Z");
-		item.textContent = utcDate.toLocaleString();
-		if (item.textContent === 'Invalid Date') {
-			item.textContent = 'Noch aktiv';
-		}
-	});
-
-	document.querySelectorAll('[data-timer-actual-duration]').forEach(item => {
-		let data = item.getAttribute('data-timer-actual-duration').split('-');
-		const duration = new Date(data[1] + 'Z') - new Date(data[0] + 'Z');
-		item.textContent = duration + " ms";
-	});
-
-	function clearHistory() {
-		fetch('/api/history/clear', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json'
-			}
-		}).then(response => {
-			if (response.ok) {
-				location.reload();
-			} else {
-				alert('Failed to clear history.');
-			}
-		}).catch(error => {
-			console.error('Error clearing history:', error);
-			alert('An error occurred while clearing history.');
-		});
-	}
-
 	function openHistoryItemDetailPopup(id) {
 		console.log('Opening detail popup for item ID:', id);
 		const item = document.getElementById(id);

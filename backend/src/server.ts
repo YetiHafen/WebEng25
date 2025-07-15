@@ -114,26 +114,6 @@ app.get('/history', async (req, res) => {
 		const timerIntervals = await database.sql`SELECT * FROM timer_interval WHERE work_session_id = ${session.id} ORDER BY timer_start DESC`;
 
 		if (timerIntervals.length > 0) {
-			sessionList[session.id] = {
-				id: session.id,
-				timer_intervals: timerIntervals.map((ti: any) => ({
-					id: ti.id,
-					duration_paused: ti.duration_paused || 0,
-					timer_start: ti.timer_start,
-					timer_end: ti.timer_end,
-					planned_duration: ti.planned_duration,
-					session_index: ti.session_index,
-					notes: ti.notes || "",
-					state: ti.state,
-					type: ti.type,
-					duration_paused_formatted: utils.formatDuration(ti.duration_paused || 0),
-					planned_duration_formatted: utils.formatDuration(ti.planned_duration),
-					actual_duration: ti.timer_end ? utils.formatDuration(new Date(ti.timer_end + 'Z').getTime() - new Date(ti.timer_start + 'Z').getTime() - ti.duration_paused) : "--:--",
-				}))
-			};
-		}
-
-		if (timerIntervals.length > 0) {
 
 			let total_actual_duration = 0;
 			let timer_intervals = timerIntervals.map((ti: any) => {
@@ -149,6 +129,8 @@ app.get('/history', async (req, res) => {
 					duration_paused: ti.duration_paused || 0,
 					timer_start: ti.timer_start,
 					timer_end: ti.timer_end,
+					timer_start_formatted: new Date(ti.timer_start + 'Z').toLocaleString("de-DE"),
+					timer_end_formatted: ti.timer_end ? new Date(ti.timer_end + 'Z').toLocaleString("de-DE") : "noch nicht beendet",
 					planned_duration: ti.planned_duration,
 					session_index: ti.session_index,
 					notes: ti.notes || "",

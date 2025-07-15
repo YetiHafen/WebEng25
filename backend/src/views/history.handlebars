@@ -15,7 +15,7 @@
 				<div class="history-session">
 					{{#each timer_intervals}}
 						{{#if @last}}
-							<h2>Sitzung vom <span data-timer-start-utc="{{timer_start}}"></span></h2>
+							<h2>Sitzung vom <span>{{timer_start_formatted}}</span></h2>
 						{{/if}}
 					{{/each}}
 					

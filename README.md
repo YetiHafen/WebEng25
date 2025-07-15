@@ -25,7 +25,7 @@ Schritte um die Chrome-Extension zu bauen
 ```
 cd chrome-extension
 npm install
-npx webpack
+npm build
 ```
 
 ### Nutzung

@@ -25,7 +25,7 @@ Schritte um die Chrome-Extension zu bauen
 ```
 cd chrome-extension
 npm install
-npm build
+npm run build
 ```
 
 ### Nutzung

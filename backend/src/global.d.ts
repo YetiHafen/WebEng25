@@ -1,12 +1,11 @@
-import {User} from "./types";
+import { User } from "./types";
 
-export {}
+export {};
 
 declare global {
 	namespace Express {
-
 		export interface Request {
-			user?: User
+			user?: User;
 		}
 	}
 }

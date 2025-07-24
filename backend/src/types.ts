@@ -6,7 +6,7 @@ export type User = {
 	family_name?: string;
 	email?: string;
 	email_verified: boolean;
-}
+};
 
 export type AccessToken = {
 	exp: number;
@@ -16,19 +16,19 @@ export type AccessToken = {
 	iss: string;
 	aud: string;
 	sub: string;
-	typ: 'Bearer';
+	typ: "Bearer";
 	azp: string;
 	sid: string;
 	acr: string;
 	allowed_origins: string[];
 	realm_access: {
-		roles: string[]
+		roles: string[];
 	};
 	resource_access: {
-		roles: string[]
+		roles: string[];
 	};
 	scope: string;
-}
+};
 
 export type IdToken = {
 	exp: number;
@@ -38,7 +38,7 @@ export type IdToken = {
 	iss: string;
 	aud: string;
 	sub: string;
-	typ: 'ID';
+	typ: "ID";
 	azp: string;
 	sid: string;
 	at_hash: string;
@@ -49,18 +49,18 @@ export type IdToken = {
 	given_name: string;
 	family_name: string;
 	email: string;
-}
+};
 
 export interface ITimerInterval {
 	id: string;
 	work_session_id: string;
-	type: 'work' | 'break';
+	type: "work" | "break";
 	timer_start: number;
 	timer_end?: number;
 	planned_duration: number;
 	session_index: number;
 	notes?: string;
-	state: 'paused' | 'running' | 'done';
+	state: "paused" | "running" | "done";
 	time_elapsed: number;
 	duration_paused: number;
 	paused_at?: number;
@@ -70,7 +70,7 @@ export interface ITimerInterval {
 export type WorkSession = {
 	id: string;
 	user: User;
-}
+};
 
 export type OIDCConfig = {
 	issuer: string;
@@ -132,9 +132,9 @@ export type OIDCConfig = {
 		revocation_endpoint: string;
 		introspection_endpoint: string;
 		device_authorization_endpoint: string;
-	}
+	};
 	authorization_response_iss_parameter_supported: boolean;
-}
+};
 
 export type TokenResponse = {
 	access_token: string;
@@ -145,18 +145,18 @@ export type TokenResponse = {
 	id_token: string;
 	session_state: string;
 	scope: string;
-}
+};
 
 export type JwksResponse = {
 	keys: {
-		kid: string,
-		kty: string,
-		alg: string,
-		use: 'sig' | 'enc',
-		x5c: string[],
-		x5t: string,
-		x5tS256: string,
-		n: string,
-		e: string,
+		kid: string;
+		kty: string;
+		alg: string;
+		use: "sig" | "enc";
+		x5c: string[];
+		x5t: string;
+		x5tS256: string;
+		n: string;
+		e: string;
 	}[];
-}
+};

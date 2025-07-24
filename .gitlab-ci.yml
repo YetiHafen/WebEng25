@@ -8,7 +8,7 @@ lint:
     script:
         - cd backend
         - npm install
-        - npx prettier --check ./src --write
+        - npm run prettier-check
 build:
     stage: build
     image:

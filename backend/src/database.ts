@@ -1,6 +1,7 @@
-import postgres from "postgres";
+import postgres from "postgres"
 import { ITimerInterval } from "./types.ts";
-import { env } from "./services.ts";
+import {env} from "./services.ts";
+
 
 const sql = postgres({
 	host: env.DB_HOST,
@@ -9,6 +10,7 @@ const sql = postgres({
 	password: env.DB_PASSWORD,
 	database: env.DB,
 });
+
 
 async function initDb() {
 	console.log("init db");
@@ -22,6 +24,7 @@ async function initDb() {
             WHEN duplicate_object THEN null;
         END $$;
         `.execute();
+
 
 	await sql`
         DO $$ BEGIN
@@ -66,43 +69,40 @@ async function initDb() {
 	console.log("db init done");
 }
 
-async function getCurrentTimerInterval(
-	userId: string,
-): Promise<ITimerInterval | null> {
-	const result =
-		await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id AND (state = 'running' OR state = 'paused')`;
+async function getCurrentTimerInterval(userId: string): Promise<ITimerInterval | null> {
+
+    const result = await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id AND (state = 'running' OR state = 'paused')`;
 
 	if (result.length > 0) {
 		const timer: ITimerInterval | null = {
 			id: result[0].id,
 			work_session_id: result[0].work_session_id,
 			type: result[0].type,
-			timer_start: new Date(result[0].timer_start + "Z").getTime(), // Convert to local time by adding 2 hours (for example)
-			timer_end: result[0].timer_end ? result[0].timer_end.getTime() : null,
+			timer_start: new Date(result[0].timer_start + 'Z').getTime(), // Convert to local time by adding 2 hours (for example)
+			timer_end: result[0].timer_end? result[0].timer_end.getTime() : null,
 			planned_duration: result[0].planned_duration,
 			session_index: result[0].session_index,
 			notes: result[0].notes || "",
 			state: result[0].state,
 			time_elapsed: result[0].time_elapsed || 0,
-			duration_paused: result[0].duration_paused || 0,
+			duration_paused: result[0].duration_paused || 0
 		};
 
 		return timer;
 	}
-	return null;
+    return null;
 }
 
 async function getTimerIntervals(userId: string): Promise<ITimerInterval[]> {
-	const result =
-		await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
+	const result = await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id ORDER BY TI.timer_start DESC`;
 	const timers: ITimerInterval[] = [];
 	for (const row of result) {
 		const timer: ITimerInterval = {
 			id: row.id,
 			work_session_id: row.work_session_id,
 			type: row.type,
-			timer_start: new Date(row.timer_start + "Z").getTime(),
-			timer_end: row.timer_end ? row.timer_end.getTime() : null,
+			timer_start: new Date(row.timer_start + 'Z').getTime(),
+			timer_end: row.timer_end? row.timer_end.getTime() : null,
 			planned_duration: row.planned_duration,
 			session_index: row.session_index,
 			notes: row.notes,
@@ -116,25 +116,22 @@ async function getTimerIntervals(userId: string): Promise<ITimerInterval[]> {
 	return timers;
 }
 
-async function getTimersInSession(
-	workSessionId: string,
-): Promise<ITimerInterval[]> {
-	const result =
-		await sql`SELECT * FROM timer_interval WHERE work_session_id = ${workSessionId} ORDER BY timer_start DESC`;
+async function getTimersInSession(workSessionId: string): Promise<ITimerInterval[]> {
+	const result = await sql`SELECT * FROM timer_interval WHERE work_session_id = ${workSessionId} ORDER BY timer_start DESC`;
 	const timers: ITimerInterval[] = [];
 	for (const row of result) {
 		const timer: ITimerInterval = {
 			id: row.id,
 			work_session_id: row.work_session_id,
 			type: row.type,
-			timer_start: new Date(row.timer_start + "Z").getTime(),
-			timer_end: row.timer_end ? row.timer_end.getTime() : null,
+			timer_start: new Date(row.timer_start + 'Z').getTime(),
+			timer_end: row.timer_end? row.timer_end.getTime() : null,
 			planned_duration: row.planned_duration,
 			session_index: row.session_index,
 			notes: row.notes || "",
 			state: row.state,
 			time_elapsed: row.time_elapsed || 0,
-			duration_paused: row.duration_paused || 0,
+			duration_paused: row.duration_paused || 0
 		};
 
 		timers.push(timer);
@@ -143,8 +140,7 @@ async function getTimersInSession(
 }
 
 async function getRunningTimers(userId: string): Promise<ITimerInterval[]> {
-	const result =
-		await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id AND (state = 'running' OR state = 'paused')`;
+	const result = await sql`SELECT * FROM work_session WS, timer_interval TI WHERE WS.user_id = ${userId} AND WS.id = TI.work_session_id AND (state = 'running' OR state = 'paused')`;
 
 	const timers: ITimerInterval[] = [];
 
@@ -153,8 +149,8 @@ async function getRunningTimers(userId: string): Promise<ITimerInterval[]> {
 			id: row.id,
 			work_session_id: row.work_session_id,
 			type: row.type,
-			timer_start: new Date(row.timer_start + "Z").getTime(),
-			timer_end: row.timer_end ? row.timer_end.getTime() : null, // Handle optional timer_end
+			timer_start: new Date(row.timer_start + 'Z').getTime(),
+			timer_end: row.timer_end? row.timer_end.getTime() : null, // Handle optional timer_end
 			planned_duration: row.planned_duration,
 			session_index: row.session_index,
 			notes: row.notes,
@@ -168,10 +164,8 @@ async function getRunningTimers(userId: string): Promise<ITimerInterval[]> {
 	return timers;
 }
 
-async function getCurrentWorkSession(
-	userId: string,
-	timeout: number,
-): Promise<string | null> {
+async function getCurrentWorkSession(userId: string, timeout: number): Promise<string | null> {
+	
 	return null;
 }
 
@@ -181,25 +175,17 @@ async function createNewWorkSession(userId: string): Promise<string> {
 		throw new Error("User not found");
 	}
 
-	const workSessionResult =
-		await sql`INSERT INTO work_session (user_id) VALUES (${userId}) RETURNING id`;
+	const workSessionResult = await sql`INSERT INTO work_session (user_id) VALUES (${userId}) RETURNING id`;
 	return workSessionResult[0].id;
 }
 
-async function createNewTimer(
-	userId: string,
-	duration: number,
-	workSessionId: string,
-	timertype: string,
-): Promise<string> {
-	const result =
-		await sql`SELECT * FROM work_session WS WHERE WS.user_id = ${userId}`;
+async function createNewTimer(userId: string, duration: number, workSessionId: string, timertype: string): Promise<string> {
+	const result = await sql`SELECT * FROM work_session WS WHERE WS.user_id = ${userId}`;
 	if (result.length === 0) {
 		throw new Error("No work session found");
 	}
 
-	const created =
-		await sql`INSERT INTO timer_interval (work_session_id, type, timer_start, planned_duration, session_index, state) VALUES (${workSessionId}, ${timertype}, now(), ${duration}, 0, 'running') RETURNING id`;
+	const created = await sql`INSERT INTO timer_interval (work_session_id, type, timer_start, planned_duration, session_index, state) VALUES (${workSessionId}, ${timertype}, now(), ${duration}, 0, 'running') RETURNING id`;
 	return created[0].id;
 }
 
@@ -219,13 +205,13 @@ async function updatePendingTimers(userId: string) {
 }
 
 export default {
-	sql: sql,
-	initDb: initDb,
-	getCurrentTimerInterval: getCurrentTimerInterval,
-	getRunningTimers: getRunningTimers,
+    sql: sql,
+    initDb: initDb,
+    getCurrentTimerInterval: getCurrentTimerInterval,
+    getRunningTimers: getRunningTimers,
 	getTimerIntervals: getTimerIntervals,
 	createNewTimer: createNewTimer,
 	createNewWorkSession: createNewWorkSession,
 	updatePendingTimers: updatePendingTimers,
-	getTimersInSession: getTimersInSession,
-};
+	getTimersInSession: getTimersInSession
+}

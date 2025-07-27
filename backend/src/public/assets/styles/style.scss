@@ -1,15 +1,14 @@
 @font-face {
-	font-family: "poetsenone";
-	src: url("/assets/fonts/PoetsenOne-Regular.ttf") format("truetype");
+	font-family: 'poetsenone';
+	src: url('/assets/fonts/PoetsenOne-Regular.ttf') format('truetype');
 }
 
 * {
-	font-family: "poetsenone", sans-serif;
+	font-family: 'poetsenone', sans-serif;
 	color: white;
 }
 
-body,
-html {
+body, html {
 	margin: 0;
 	padding: 0;
 	font-family: Arial, sans-serif;
@@ -21,6 +20,8 @@ body {
 	flex-direction: column;
 	min-height: 100vh;
 	height: 100%;
+	
+	
 }
 
 footer {
@@ -84,11 +85,12 @@ footer {
 			border-radius: 5px;
 
 			&.selected {
-				background-color: #0084ff;
+				background-color: #0084FF;
 			}
 		}
 	}
 }
+
 
 .timer-container {
 	width: 400px;
@@ -103,7 +105,7 @@ footer {
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		background: conic-gradient(#0084ff 0deg 45deg, #232323 45deg 360deg);
+		background: conic-gradient(#0084FF 0deg 45deg, #232323 45deg 360deg);
 
 		.timer-center {
 			background-color: black;
@@ -118,8 +120,7 @@ footer {
 			color: white;
 			font-size: xx-large;
 
-			h1,
-			p {
+			h1, p {
 				margin: 0;
 				text-align: center;
 				width: 80%;
@@ -253,8 +254,8 @@ footer {
 		align-items: center;
 	}
 
-	input[type="number"]::-webkit-inner-spin-button,
-	input[type="number"]::-webkit-outer-spin-button {
+	input[type=number]::-webkit-inner-spin-button,
+	input[type=number]::-webkit-outer-spin-button {
 		-webkit-appearance: none;
 	}
 
@@ -265,7 +266,7 @@ footer {
 		align-items: center;
 	}
 
-	input[type="number"] {
+	input[type=number] {
 		border: none;
 		background-color: rgb(105, 105, 105);
 		display: flex;
@@ -278,6 +279,10 @@ footer {
 		font-size: larger;
 		padding: 0;
 	}
+
+	
+
+	
 
 	button {
 		margin: 0;
@@ -301,6 +306,7 @@ footer {
 		&.val-down {
 			border-radius: 0 0 5px 5px;
 		}
+
 	}
 }
 
@@ -325,6 +331,7 @@ button {
 .active {
 	display: flex;
 }
+
 
 .history-container {
 	display: flex;
@@ -368,11 +375,12 @@ button {
 				justify-content: space-between;
 				align-items: center;
 				box-sizing: border-box;
-
+		
 				&.item-work {
-					border-left: 10px solid #0084ff;
+					border-left: 10px solid #0084FF;
+					
 				}
-
+		
 				&.item-break {
 					border-left: 10px solid #ffa724;
 				}
@@ -381,11 +389,12 @@ button {
 					tr :last-child {
 						color: #d1d1d1;
 					}
-				}
+				}		
 			}
 		}
 	}
 }
+
 
 .history-item-detail-popup-container {
 	display: none;

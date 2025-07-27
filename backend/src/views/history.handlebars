@@ -1,7 +1,7 @@
 <div class="header-container">
 	<div class="header">
 		<a href="/">Timer</a>
-		<a class="selected">Rückblick</a>
+		<a class="selected">Rückblick</a>	
 	</div>
 </div>
 <div class="content-main">
@@ -18,17 +18,12 @@
 							<h2>Sitzung vom <span>{{timer_start_formatted}}</span></h2>
 						{{/if}}
 					{{/each}}
-
+					
 					<p>Sitzungs-ID: {{@key}}</p>
-					<p>Gesamte Zeit {{total_actual_duration}}</p>
-					<p>Info: Die Gesamte Zeit enthält auch die Pausen die in der
-						Pomodoro-Technik vorgeschrieben werden. Lediglich die Pausen die man
-						durchs pausieren des Timers künstlich erzeugt werden weggelassen.</p>
+					<p>Gesamte Zeit {{ total_actual_duration }}</p>
+					<p>Info: Die Gesamte Zeit enthält auch die Pausen die in der Pomodoro-Technik vorgeschrieben werden. Lediglich die Pausen die man durchs pausieren des Timers künstlich erzeugt werden weggelassen.</p>
 					{{#each timer_intervals}}
-						<div
-							class="history-item
-								{{equals type 'work' 'item-work' 'item-break'}}"
-						>
+						<div class="history-item {{equals type 'work' 'item-work' 'item-break'}}">
 							<table>
 								<tr>
 									<td>Id</td>
@@ -36,25 +31,22 @@
 								</tr>
 								<tr>
 									<td>Gestartet von</td>
-									<td>{{@root.username}}</td>
+									<td>{{ @root.username }}</td>
 								</tr>
 								<tr>
 									<td>Gestartet am</td>
-									<td>{{timer_start_formatted}}</td>
+									<td>{{ timer_start_formatted }}</td>
 								</tr>
 								<tr>
 									<td>Beented am</td>
-									<td>{{timer_end_formatted}}</td>
+									<td>{{ timer_end_formatted }}</td>
 								</tr>
 								<tr>
 									<td>Tatsächliche Arbeitszeit</td>
-									<td>{{actual_duration}} Minuten</td>
+									<td>{{ actual_duration }} Minuten</td>
 								</tr>
 							</table>
-							<button
-								class="history-item-detail-button"
-								onclick="openHistoryItemDetailPopup('{{id}}')"
-							>Details</button>
+							<button class="history-item-detail-button" onclick="openHistoryItemDetailPopup('{{id}}')">Details</button>
 						</div>
 						<div class="history-item-detail-popup-container" id="{{id}}">
 							<div class="history-item-detail-popup">
@@ -83,32 +75,44 @@
 										<td>Geplante Zeit</td>
 										<td>{{planned_duration_formatted}}</td>
 									</tr>
-									{{#equals type "work"}}
+									{{#equals type 'work'}}
 										<tr>
 											<td>Notizen</td>
 											<td>{{this.notes}}</td>
 										</tr>
 									{{/equals}}
-
+									
 								</table>
 								<button onclick="closeHistoryItemDetailPopup()">fertig</button>
 							</div>
 						</div>
 					{{/each}}
 				</div>
-
+				
+				
+				
 			{{/each}}
 		</div>
 	</div>
 </div>
 
 <script>
-	function openHistoryItemDetailPopup(id) { console.log('Opening detail popup
-	for item ID:', id); const item = document.getElementById(id);
-	console.log('Opening detail popup for item:', item);
-	document.querySelectorAll('.history-item-detail-popup-container').forEach(popup
-	=> { popup.style.display = 'none'; }); item.style.display = 'flex'; } function
-	closeHistoryItemDetailPopup() {
-	document.querySelectorAll('.history-item-detail-popup-container').forEach(popup
-	=> { popup.style.display = 'none'; }); }
+	function openHistoryItemDetailPopup(id) {
+		console.log('Opening detail popup for item ID:', id);
+		const item = document.getElementById(id);
+		console.log('Opening detail popup for item:', item);
+
+		document.querySelectorAll('.history-item-detail-popup-container').forEach(popup => {
+			popup.style.display = 'none';
+		});
+
+		item.style.display = 'flex';
+	}
+
+	function closeHistoryItemDetailPopup() {
+		document.querySelectorAll('.history-item-detail-popup-container').forEach(popup => {
+			popup.style.display = 'none';
+		});
+	}
 </script>
+

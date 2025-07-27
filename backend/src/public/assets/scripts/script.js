@@ -2,9 +2,9 @@ let timerDuration = 25 * 60 * 1000;
 let timerType = "work";
 let timerState = "done";
 let timerCanceled = false;
-const settingsPopup = document.getElementsByClassName(
-	"settings-popup-container",
-)[0];
+const settingsPopup = document.getElementsByClassName("settings-popup-container")[0];
+
+
 
 if (document.getElementById("settings") !== null) {
 	document.getElementById("settings").addEventListener("click", function () {
@@ -20,18 +20,14 @@ if (document.getElementById("settings") !== null) {
 
 if (document.getElementById("notes") !== null) {
 	document.getElementById("notes").addEventListener("click", function () {
-		const notesPopup = document.getElementsByClassName(
-			"notes-popup-container",
-		)[0];
+		const notesPopup = document.getElementsByClassName("notes-popup-container")[0];
 		notesPopup.classList.toggle("active");
 	});
-	document
-		.getElementsByClassName("notes-popup-container")[0]
-		.addEventListener("click", function (event) {
-			if (event.target === this) {
-				this.classList.remove("active");
-			}
-		});
+	document.getElementsByClassName("notes-popup-container")[0].addEventListener("click", function (event) {
+		if (event.target === this) {
+			this.classList.remove("active");
+		}
+	});
 }
 
 document.getElementById("settings-save").addEventListener("click", function () {
@@ -39,12 +35,8 @@ document.getElementById("settings-save").addEventListener("click", function () {
 });
 
 function saveSettings() {
-	const learnMinutes = document.getElementById(
-		"time-input-learn-minutes",
-	).value;
-	const learnSeconds = document.getElementById(
-		"time-input-learn-seconds",
-	).value;
+	const learnMinutes = document.getElementById("time-input-learn-minutes").value;
+	const learnSeconds = document.getElementById("time-input-learn-seconds").value;
 
 	//timerDuration = (parseInt(learnMinutes) * 60 + parseInt(learnSeconds)) * 1000;
 	//updateTimerText(timerDuration);
@@ -67,6 +59,7 @@ const timerCountdownText = document.getElementById("timer-countdown-text");
 const timerRing = document.getElementsByClassName("timer-ring")[0];
 
 function renderTimer() {
+
 	calculateTimings();
 	timeLeft = timerDuration - calculatedTimeElapsed;
 
@@ -94,7 +87,7 @@ function resetTimer() {
 	updateTimerRing(timerDuration, timerDuration);
 	updateTimerText(timerDuration);
 
-	timerRing.style.background = `conic-gradient(#232323 0deg 360deg,#232323 0deg 360deg)`;
+	timerRing.style.background = `conic-gradient(#232323 0deg 360deg,#232323 0deg 360deg)`
 }
 
 function updateTimerText(time) {
@@ -102,7 +95,7 @@ function updateTimerText(time) {
 	const minutes = Math.floor(totalSeconds / 60);
 	const seconds = totalSeconds % 60;
 
-	timerCountdownText.innerHTML = `${minutes}:${seconds < 10 ? "0" + seconds : seconds}`;
+	timerCountdownText.innerHTML = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
 }
 
 function updateTimerRing(time, duration) {
@@ -117,11 +110,11 @@ function updateTimerRing(time, duration) {
 	}
 
 	const deg = percentageElapsed;
-	timerRing.style.background = `conic-gradient(${color} 0deg ${deg}deg,#232323 ${deg}deg 360deg)`;
+	timerRing.style.background = `conic-gradient(${color} 0deg ${deg}deg,#232323 ${deg}deg 360deg)`
 }
 
 function map(value, in_min, in_max, out_min, out_max) {
-	return ((value - in_min) * (out_max - out_min)) / (in_max - in_min) + out_min;
+	return (value - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
 }
 
 resetTimer();
@@ -132,10 +125,10 @@ console.log("backend_active: " + backend_active);
 if (backend_active === "true") {
 	timerState = backend_state;
 	timerType = backend_timer_type;
-	timerDuration = parseInt(backend_planned_duration);
-	timerStart = parseInt(backend_timer_start);
+    timerDuration = parseInt(backend_planned_duration);
+    timerStart = parseInt(backend_timer_start);
 	timePaused = parseInt(backend_duration_paused);
-	timeElapsed = parseInt(backend_time_elapsed);
+    timeElapsed = parseInt(backend_time_elapsed);
 
 	timeLeft = timerDuration - timeElapsed - timePaused;
 
@@ -147,30 +140,35 @@ if (backend_active === "true") {
 	console.log("timeLeft:      " + timeLeft);
 	console.log("timerType:     " + timerType);
 
+
+
 	calculateTimings();
 
 	if (timerState === "running") {
 		requestAnimationFrame(renderTimer);
 	} else if (timerState === "paused") {
 		timeLeft = timerDuration - calculatedTimeElapsed;
-		updateTimerText(timeLeft);
-		updateTimerRing(timeLeft, timerDuration);
+    	updateTimerText(timeLeft);
+    	updateTimerRing(timeLeft, timerDuration);
 	}
+
 }
 
 function calculateTimings() {
 	const now = Date.now();
 
 	if (timerState === "running") {
-		calculatedTimeElapsed = now - timerStart - timePaused;
-	} else if (timerState === "paused") {
+		calculatedTimeElapsed = (now - timerStart - timePaused);
+	}
+	else if (timerState === "paused") {
 		calculatedTimeElapsed = timeElapsed - timePaused;
 	}
 }
+
 
 function formatTime(milliseconds) {
 	const totalSeconds = Math.floor(milliseconds / 1000);
 	const minutes = Math.floor(totalSeconds / 60);
 	const seconds = totalSeconds % 60;
-	return `${minutes}:${seconds < 10 ? "0" + seconds : seconds}`;
+	return `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
 }
